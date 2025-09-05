@@ -1,0 +1,94 @@
+name: bnb_frontend
+description: "WillingHost BNB Management System - A professional Flutter frontend for managing BNB properties with authentication, image upload, and role-based access control."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # UI & Icons
+  cupertino_icons: ^1.0.8
+  
+  # State Management
+  provider: ^6.1.2
+  
+  # HTTP & API Integration
+  http: ^1.2.1
+  dio: ^5.4.3+1
+  
+  # Local Storage & Persistence
+  shared_preferences: ^2.2.3
+  
+  # Image handling & Cloudinary
+  image_picker: ^1.0.8
+  cloudinary_public: ^0.23.1
+  cached_network_image: ^3.3.1
+  
+  # Firebase & Notifications
+  firebase_core: ^2.31.1
+  firebase_messaging: ^14.9.4
+  
+  # Navigation & Routing
+  go_router: ^14.2.3
+  
+  # Form handling & Validation
+  email_validator: ^2.1.17
+  
+  # JSON Serialization
+  json_annotation: ^4.8.1
+  
+  # UI Enhancements
+  shimmer: ^3.0.0
+  lottie: ^3.1.2
+  animated_text_kit: ^4.2.2
+  
+  # Utilities
+  uuid: ^4.4.0
+  logger: ^2.3.0
+  
+  # Platform detection
+  flutter_web_plugins:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  
+  # Code generation
+  json_serializable: ^6.7.1
+  build_runner: ^2.4.7
+
+  # The "flutter_lints" package below contains a set of recommended lints to
+  # encourage good coding practices. The lint set provided by the package is
+  # activated in the `analysis_options.yaml` file located at the root of your
+  # package. See that file for information about deactivating specific lint
+  # rules and activating additional ones.
+  flutter_lints: ^5.0.0
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+# The following section is specific to Flutter packages.
+flutter:
+  uses-material-design: true
+
+  # Assets for images, icons, and animations
+  assets:
+    - assets/images/
+    - assets/icons/
+    - assets/animations/
+    
+  # Custom fonts for branding
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
