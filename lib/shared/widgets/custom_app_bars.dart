@@ -181,7 +181,7 @@ class _SearchAppBarState extends State<SearchAppBar>
                     child: Container(
                       height: 40,
                       decoration: BoxDecoration(
-                        color: AppColors.white.withOpacity(0.2),
+                        color: AppColors.white.withValues(alpha:0.2),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: TextField(
@@ -193,7 +193,7 @@ class _SearchAppBarState extends State<SearchAppBar>
                         decoration: InputDecoration(
                           hintText: widget.searchHint,
                           hintStyle: AppTextStyles.bodyMedium.copyWith(
-                            color: AppColors.onPrimaryText.withOpacity(0.7),
+                            color: AppColors.onPrimaryText.withValues(alpha:0.7),
                           ),
                           prefixIcon: const Icon(
                             Icons.search,
@@ -283,7 +283,7 @@ class GradientHeader extends StatelessWidget {
                 Text(
                   subtitle!,
                   style: AppTextStyles.bodyLarge.copyWith(
-                    color: AppColors.onPrimaryText.withOpacity(0.9),
+                    color: AppColors.onPrimaryText.withValues(alpha:0.9),
                   ),
                 ),
               ],

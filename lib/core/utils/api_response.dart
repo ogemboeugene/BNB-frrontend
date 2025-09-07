@@ -83,6 +83,58 @@ class ApiResponse<T> {
   }
 }
 
+/// Paginated API response wrapper for list data with Laravel pagination
+class PaginatedApiResponse<T> {
+  final bool success;
+  final String? message;
+  final List<T> data;
+  final PaginationMeta meta;
+  final List<String>? errors;
+  final int? statusCode;
+
+  const PaginatedApiResponse({
+    required this.success,
+    required this.data,
+    required this.meta,
+    this.message,
+    this.errors,
+    this.statusCode,
+  });
+
+  /// Create from JSON response
+  factory PaginatedApiResponse.fromJson(
+    Map<String, dynamic> json,
+    T Function(Map<String, dynamic>) fromJsonT,
+  ) {
+    final dataList = json['data'] as List<dynamic>? ?? [];
+    return PaginatedApiResponse<T>(
+      success: json['success'] ?? true,
+      message: json['message'],
+      data: dataList.map((item) => fromJsonT(item as Map<String, dynamic>)).toList(),
+      meta: PaginationMeta.fromJson(json),
+      errors: json['errors'] != null
+          ? List<String>.from(json['errors'])
+          : null,
+      statusCode: json['status_code'],
+    );
+  }
+
+  /// Check if there are more pages
+  bool get hasNextPage => meta.hasNextPage;
+
+  /// Check if there are previous pages
+  bool get hasPrevPage => meta.hasPrevPage;
+
+  /// Get total number of items
+  int get totalItems => meta.total;
+
+  /// Get current page number
+  int get currentPage => meta.currentPage;
+
+  /// Get total number of pages
+  int get totalPages => meta.totalPages;
+}
+
 /// Paginated response wrapper for list data
 class PaginatedResponse<T> {
   final List<T> data;

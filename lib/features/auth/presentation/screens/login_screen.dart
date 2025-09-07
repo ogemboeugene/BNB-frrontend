@@ -8,7 +8,6 @@ import '../../../../shared/widgets/gradient_button.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
 import '../../../../shared/widgets/loading_indicators.dart';
 import 'register_screen.dart';
-import 'register_screen.dart';
 
 /// Beautiful login screen with WillingHost branding
 class LoginScreen extends StatefulWidget {
@@ -78,7 +77,7 @@ class _LoginScreenState extends State<LoginScreen>
 
   Future<void> _loadRememberMeState() async {
     final authProvider = context.authProvider;
-    _rememberMe = await authProvider.isRememberMeEnabled;
+    _rememberMe = authProvider.isRememberMeEnabled;
     if (mounted) setState(() {});
   }
 
@@ -228,10 +227,10 @@ class _LoginScreenState extends State<LoginScreen>
               width: 100,
               height: 100,
               decoration: BoxDecoration(
-                color: AppColors.white.withOpacity(0.2),
+                color: AppColors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(50),
                 border: Border.all(
-                  color: AppColors.white.withOpacity(0.3),
+                  color: AppColors.white.withValues(alpha: 0.3),
                   width: 2,
                 ),
               ),
@@ -259,7 +258,7 @@ class _LoginScreenState extends State<LoginScreen>
             Text(
               'BNB Management System',
               style: AppTextStyles.subtitle1.copyWith(
-                color: AppColors.white.withOpacity(0.9),
+                color: AppColors.white.withValues(alpha: 0.9),
               ),
             ),
 
@@ -280,7 +279,7 @@ class _LoginScreenState extends State<LoginScreen>
           borderRadius: BorderRadius.circular(AppConstants.cardBorderRadius * 2),
           boxShadow: [
             BoxShadow(
-              color: AppColors.shadowDark.withOpacity(0.3),
+              color: AppColors.shadowDark.withValues(alpha: 0.3),
               blurRadius: 20,
               offset: const Offset(0, 10),
             ),
@@ -426,7 +425,7 @@ class _LoginScreenState extends State<LoginScreen>
             Text(
               "Don't have an account? ",
               style: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.white.withOpacity(0.9),
+                color: AppColors.white.withValues(alpha: 0.9),
               ),
             ),
             GestureDetector(

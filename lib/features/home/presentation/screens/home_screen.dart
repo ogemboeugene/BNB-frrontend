@@ -5,7 +5,6 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/utils/app_providers.dart';
 import '../../../../shared/widgets/custom_app_bars.dart';
-import '../../../../shared/widgets/loading_indicators.dart';
 import '../../../../shared/widgets/bnb_card.dart';
 import '../../../bnb/presentation/screens/bnb_list_screen.dart';
 import '../../../bnb/presentation/providers/bnb_provider.dart';
@@ -197,7 +196,7 @@ class _HomeScreenState extends State<HomeScreen>
             Text(
               'Discover amazing places to stay',
               style: AppTextStyles.bodyLarge.copyWith(
-                color: AppColors.white.withOpacity(0.9),
+                color: AppColors.white.withValues(alpha:0.9),
               ),
             ),
           ],
@@ -284,9 +283,9 @@ class _HomeScreenState extends State<HomeScreen>
       child: Container(
         padding: const EdgeInsets.all(AppConstants.defaultPadding),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+          color: color.withValues(alpha:0.1),
           borderRadius: BorderRadius.circular(AppConstants.cardBorderRadius),
-          border: Border.all(color: color.withOpacity(0.3)),
+          border: Border.all(color: color.withValues(alpha:0.3)),
         ),
         child: Column(
           children: [
@@ -353,7 +352,7 @@ class _HomeScreenState extends State<HomeScreen>
                 return const Center(
                   child: Padding(
                     padding: EdgeInsets.all(AppConstants.largePadding),
-                    child: LoadingSpinner(),
+                    child: CircularProgressIndicator(),
                   ),
                 );
               }

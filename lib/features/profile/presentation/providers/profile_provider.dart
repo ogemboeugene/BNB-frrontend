@@ -1,8 +1,7 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
 import '../../../../core/utils/base_provider.dart';
-import '../data/models/user_profile.dart';
-import '../data/services/profile_service.dart';
+import '../../../../models/user_profile.dart';
+import '../../data/services/profile_service.dart';
 
 /// Provider for managing user profile state
 class ProfileProvider extends BaseProvider {
@@ -13,19 +12,17 @@ class ProfileProvider extends BaseProvider {
   UserProfile? _profile;
   UserProfile? get profile => _profile;
 
+  String? _error;
+  String? get error => _error;
+
   /// Load user profile
   Future<void> loadProfile() async {
     setLoading(true);
-    setError(null);
+    clearError();
 
     try {
-      final response = await _profileService.getProfile();
-      
-      if (response.success && response.data != null) {
-        _profile = response.data;
-      } else {
-        setError(response.message);
-      }
+      final profile = await _profileService.getProfile();
+      _profile = profile;
     } catch (e) {
       setError('Failed to load profile: $e');
     } finally {
@@ -36,18 +33,12 @@ class ProfileProvider extends BaseProvider {
   /// Update user profile
   Future<bool> updateProfile(Map<String, dynamic> profileData) async {
     setLoading(true);
-    setError(null);
+    clearError();
 
     try {
-      final response = await _profileService.updateProfile(profileData);
-      
-      if (response.success && response.data != null) {
-        _profile = response.data;
-        return true;
-      } else {
-        setError(response.message);
-        return false;
-      }
+      final profile = await _profileService.updateProfile(profileData);
+      _profile = profile;
+      return true;
     } catch (e) {
       setError('Failed to update profile: $e');
       return false;
@@ -58,28 +49,23 @@ class ProfileProvider extends BaseProvider {
 
   /// Upload profile avatar
   Future<bool> uploadAvatar(File imageFile) async {
-    setLoading(true, silent: true);
-    setError(null);
+    setLoading(true);
+    setError("Unknown error occurred");
 
     try {
-      final response = await _profileService.uploadAvatar(imageFile);
+      final avatarUrl = await _profileService.uploadProfilePicture(imageFile.path);
       
-      if (response.success && response.data != null) {
-        // Update profile with new avatar URL
-        if (_profile != null) {
-          _profile = _profile!.copyWith(avatar: response.data);
-          notifyListeners();
-        }
-        return true;
-      } else {
-        setError(response.message);
-        return false;
+      // Update profile with new avatar URL
+      if (_profile != null) {
+        _profile = _profile!.copyWith(profilePicture: avatarUrl);
+        notifyListeners();
       }
+      return true;
     } catch (e) {
       setError('Failed to upload avatar: $e');
       return false;
     } finally {
-      setLoading(false, silent: true);
+      setLoading(false);
     }
   }
 
@@ -89,20 +75,14 @@ class ProfileProvider extends BaseProvider {
     required String newPassword,
   }) async {
     setLoading(true);
-    setError(null);
+    clearError();
 
     try {
-      final response = await _profileService.changePassword(
+      await _profileService.changePassword(
         currentPassword: currentPassword,
         newPassword: newPassword,
       );
-      
-      if (response.success) {
-        return true;
-      } else {
-        setError(response.message);
-        return false;
-      }
+      return true;
     } catch (e) {
       setError('Failed to change password: $e');
       return false;
@@ -114,18 +94,12 @@ class ProfileProvider extends BaseProvider {
   /// Delete account
   Future<bool> deleteAccount(String password) async {
     setLoading(true);
-    setError(null);
+    clearError();
 
     try {
-      final response = await _profileService.deleteAccount(password);
-      
-      if (response.success) {
-        _profile = null;
-        return true;
-      } else {
-        setError(response.message);
-        return false;
-      }
+      await _profileService.deleteAccount(password);
+      _profile = null;
+      return true;
     } catch (e) {
       setError('Failed to delete account: $e');
       return false;
@@ -137,14 +111,14 @@ class ProfileProvider extends BaseProvider {
   /// Logout (clear profile data)
   void logout() {
     _profile = null;
-    setError(null);
+    setError("Unknown error occurred");
     notifyListeners();
   }
 
   /// Clear all data
   void clear() {
     _profile = null;
-    setError(null);
+    setError("Unknown error occurred");
     setLoading(false);
   }
 }

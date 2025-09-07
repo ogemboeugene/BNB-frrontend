@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/custom_button.dart';
 import '../../../../shared/widgets/loading_overlay.dart';
-import '../../../../shared/widgets/error_dialog.dart';
 import '../providers/profile_provider.dart';
 import '../widgets/profile_info_section.dart';
 import '../widgets/profile_stats_section.dart';

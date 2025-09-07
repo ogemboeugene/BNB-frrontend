@@ -456,6 +456,14 @@ class BnbFilters {
   final String? state;
   final String? country;
   
+  // Additional search properties
+  final String? location;
+  final String? propertyType;
+  final int guests;
+  final int bedrooms;
+  final int bathrooms;
+  final bool instantBook;
+  
   @JsonKey(name: 'min_price')
   final double? minPrice;
   
@@ -484,11 +492,19 @@ class BnbFilters {
   
   @JsonKey(name: 'check_out')
   final DateTime? checkOut;
+  
+  final String? searchQuery;
 
   const BnbFilters({
     this.city,
     this.state,
     this.country,
+    this.location,
+    this.propertyType,
+    this.guests = 1,
+    this.bedrooms = 0,
+    this.bathrooms = 0,
+    this.instantBook = false,
     this.minPrice,
     this.maxPrice,
     this.minGuests,
@@ -499,6 +515,7 @@ class BnbFilters {
     this.isFeatured,
     this.checkIn,
     this.checkOut,
+    this.searchQuery,
   });
 
   factory BnbFilters.fromJson(Map<String, dynamic> json) => _$BnbFiltersFromJson(json);
@@ -511,6 +528,12 @@ class BnbFilters {
     if (city != null) params['city'] = city;
     if (state != null) params['state'] = state;
     if (country != null) params['country'] = country;
+    if (location != null) params['location'] = location;
+    if (propertyType != null) params['property_type'] = propertyType;
+    if (guests > 1) params['guests'] = guests;
+    if (bedrooms > 0) params['bedrooms'] = bedrooms;
+    if (bathrooms > 0) params['bathrooms'] = bathrooms;
+    if (instantBook) params['instant_book'] = instantBook;
     if (minPrice != null) params['min_price'] = minPrice;
     if (maxPrice != null) params['max_price'] = maxPrice;
     if (minGuests != null) params['min_guests'] = minGuests;
@@ -531,6 +554,12 @@ class BnbFilters {
     String? city,
     String? state,
     String? country,
+    String? location,
+    String? propertyType,
+    int? guests,
+    int? bedrooms,
+    int? bathrooms,
+    bool? instantBook,
     double? minPrice,
     double? maxPrice,
     int? minGuests,
@@ -546,6 +575,12 @@ class BnbFilters {
       city: city ?? this.city,
       state: state ?? this.state,
       country: country ?? this.country,
+      location: location ?? this.location,
+      propertyType: propertyType ?? this.propertyType,
+      guests: guests ?? this.guests,
+      bedrooms: bedrooms ?? this.bedrooms,
+      bathrooms: bathrooms ?? this.bathrooms,
+      instantBook: instantBook ?? this.instantBook,
       minPrice: minPrice ?? this.minPrice,
       maxPrice: maxPrice ?? this.maxPrice,
       minGuests: minGuests ?? this.minGuests,

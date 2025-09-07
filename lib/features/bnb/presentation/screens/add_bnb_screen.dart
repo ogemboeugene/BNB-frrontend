@@ -7,7 +7,7 @@ import '../../../../shared/widgets/custom_button.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
 import '../../../../shared/widgets/error_dialog.dart';
 import '../../../../shared/widgets/loading_overlay.dart';
-import '../../data/models/bnb.dart';
+// import '../../data/models/bnb.dart';
 import '../providers/bnb_provider.dart';
 
 /// Screen for adding a new BNB listing
@@ -31,7 +31,7 @@ class _AddBnbScreenState extends State<AddBnbScreen> {
   List<File> _selectedImages = [];
   final ImagePicker _picker = ImagePicker();
   String _selectedType = 'apartment';
-  List<String> _amenities = [];
+  final List<String> _amenities = [];
   bool _isAvailable = true;
 
   final List<String> _propertyTypes = [
@@ -88,7 +88,11 @@ class _AddBnbScreenState extends State<AddBnbScreen> {
       });
     } catch (e) {
       if (mounted) {
-        ErrorDialog.show(context, 'Failed to pick images: $e');
+        ErrorDialog.show(
+          context,
+          title: 'Image Error',
+          message: 'Failed to pick images: $e',
+        );
       }
     }
   }
@@ -106,7 +110,11 @@ class _AddBnbScreenState extends State<AddBnbScreen> {
   Future<void> _submitForm() async {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedImages.isEmpty) {
-      ErrorDialog.show(context, 'Please select at least one image');
+      ErrorDialog.show(
+        context,
+        title: 'Missing Images',
+        message: 'Please select at least one image',
+      );
       return;
     }
 
@@ -125,7 +133,7 @@ class _AddBnbScreenState extends State<AddBnbScreen> {
 
     try {
       final provider = context.read<BnbProvider>();
-      await provider.createBnb(bnbData, _selectedImages);
+  await provider.createBNB(bnbData);
       
       if (mounted) {
         Navigator.pop(context);
@@ -138,7 +146,11 @@ class _AddBnbScreenState extends State<AddBnbScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ErrorDialog.show(context, 'Failed to create BNB: $e');
+        ErrorDialog.show(
+          context,
+          title: 'Creation Error',
+          message: 'Failed to create BNB: $e',
+        );
       }
     }
   }
@@ -300,7 +312,7 @@ class _AddBnbScreenState extends State<AddBnbScreen> {
               CustomButton(
                 text: 'Add More Photos',
                 onPressed: _pickImages,
-                style: ButtonStyle.outline,
+                style: CustomButtonStyle.outline,
               ),
             ],
           ),
@@ -323,8 +335,8 @@ class _AddBnbScreenState extends State<AddBnbScreen> {
         const SizedBox(height: 16),
         CustomTextField(
           controller: _titleController,
-          labelText: 'Property Title',
-          hintText: 'Beautiful apartment in downtown',
+          label: 'Property Title',
+          hint: 'Beautiful apartment in downtown',
           validator: (value) {
             if (value == null || value.isEmpty) {
               return 'Please enter a title';
@@ -335,8 +347,8 @@ class _AddBnbScreenState extends State<AddBnbScreen> {
         const SizedBox(height: 16),
         CustomTextField(
           controller: _descriptionController,
-          labelText: 'Description',
-          hintText: 'Describe your property...',
+          label: 'Description',
+          hint: 'Describe your property...',
           maxLines: 4,
           validator: (value) {
             if (value == null || value.isEmpty) {
@@ -347,9 +359,9 @@ class _AddBnbScreenState extends State<AddBnbScreen> {
         ),
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
-          value: _selectedType,
+          initialValue: _selectedType,
           decoration: const InputDecoration(
-            labelText: 'Property Type',
+            labelText: 'Property Type', // This is for InputDecoration, not CustomTextField, so keep as is
             border: OutlineInputBorder(),
           ),
           items: _propertyTypes.map((type) {
@@ -367,8 +379,8 @@ class _AddBnbScreenState extends State<AddBnbScreen> {
         const SizedBox(height: 16),
         CustomTextField(
           controller: _addressController,
-          labelText: 'Address',
-          hintText: '123 Main St, City, Country',
+          label: 'Address',
+          hint: '123 Main St, City, Country',
           validator: (value) {
             if (value == null || value.isEmpty) {
               return 'Please enter an address';
@@ -398,8 +410,8 @@ class _AddBnbScreenState extends State<AddBnbScreen> {
             Expanded(
               child: CustomTextField(
                 controller: _priceController,
-                labelText: 'Price per Night (\$)',
-                hintText: '100',
+                label: 'Price per Night ( 24)',
+                hint: '100',
                 keyboardType: TextInputType.number,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -416,8 +428,8 @@ class _AddBnbScreenState extends State<AddBnbScreen> {
             Expanded(
               child: CustomTextField(
                 controller: _bedroomsController,
-                labelText: 'Bedrooms',
-                hintText: '2',
+                label: 'Bedrooms',
+                hint: '2',
                 keyboardType: TextInputType.number,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -438,8 +450,8 @@ class _AddBnbScreenState extends State<AddBnbScreen> {
             Expanded(
               child: CustomTextField(
                 controller: _bathroomsController,
-                labelText: 'Bathrooms',
-                hintText: '1',
+                label: 'Bathrooms',
+                hint: '1',
                 keyboardType: TextInputType.number,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -456,8 +468,8 @@ class _AddBnbScreenState extends State<AddBnbScreen> {
             Expanded(
               child: CustomTextField(
                 controller: _maxGuestsController,
-                labelText: 'Max Guests',
-                hintText: '4',
+                label: 'Max Guests',
+                hint: '4',
                 keyboardType: TextInputType.number,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -498,7 +510,7 @@ class _AddBnbScreenState extends State<AddBnbScreen> {
               label: Text(amenity),
               selected: isSelected,
               onSelected: (_) => _toggleAmenity(amenity),
-              selectedColor: AppColors.primary.withOpacity(0.2),
+              selectedColor: AppColors.primary.withValues(alpha: 51),
               checkmarkColor: AppColors.primary,
             );
           }).toList(),
@@ -531,7 +543,7 @@ class _AddBnbScreenState extends State<AddBnbScreen> {
               _isAvailable = value;
             });
           },
-          activeColor: AppColors.primary,
+          activeThumbColor: AppColors.primary,
         ),
       ],
     );

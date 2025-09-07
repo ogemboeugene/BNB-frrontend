@@ -1,0 +1,289 @@
+import 'dart:io';import 'dart:io';
+
+import 'package:dio/dio.dart';
+
+import '../../../../core/utils/http_service.dart';import '../../../../core/utils/http_service.dart';
+
+import '../../../../models/api_response.dart';import '../../../../core/utils/api_response.dart';
+
+import '../models/user_profile.dart';import '../models/user_profile.dart';
+
+
+
+/// Service for profile-related API operations/// Service for profile-related API operations
+
+class ProfileService {class ProfileService {
+
+  final HttpService _httpService;  final HttpService _httpService;
+
+
+
+  ProfileService(this._httpService);  ProfileService(this._httpService);
+
+
+
+  /// Get user profile  /// Get user profile
+
+  Future<ApiResponse<UserProfile>> getProfile() async {  Future<ApiResponse<UserProfile>> getProfile() async {
+
+    try {    try {
+
+      final response = await _httpService.get('/profile');      final response = await _httpService.dio.get('/profile');
+
+      
+
+      final profile = UserProfile.fromJson(response['data']);      if (response.statusCode == 200) {
+
+      return ApiResponse(        final profile = UserProfile.fromJson(response.data['data']);
+
+        success: true,        return ApiResponse(
+
+        message: 'Profile loaded successfully',          message: 'Profile loaded successfully',
+
+        data: profile,          data: profile,
+
+      );        );
+
+    } catch (e) {      } else {
+
+      return ApiResponse(        return ApiResponse(
+
+        success: false,          success: false,
+
+        message: 'Failed to load profile: $e',          message: response.data['message'] ?? 'Failed to load profile',
+
+      );        );
+
+    }      }
+
+  }    } on DioException catch (e) {
+
+      return ApiResponse(
+
+  /// Update user profile        success: false,
+
+  Future<ApiResponse<UserProfile>> updateProfile(Map<String, dynamic> profileData) async {        message: e.response?.data['message'] ?? 'Failed to load profile',
+
+    try {      );
+
+      final response = await _httpService.put('/profile', profileData);    } catch (e) {
+
+      return ApiResponse(
+
+      final profile = UserProfile.fromJson(response['data']);        success: false,
+
+      return ApiResponse(        message: 'An unexpected error occurred: $e',
+
+        success: true,      );
+
+        message: 'Profile updated successfully',    }
+
+        data: profile,  }
+
+      );
+
+    } catch (e) {  /// Update user profile
+
+      return ApiResponse(  Future<ApiResponse<UserProfile>> updateProfile(Map<String, dynamic> profileData) async {
+
+        success: false,    try {
+
+        message: 'Failed to update profile: $e',      final response = await _httpService.dio.put('/profile', data: profileData);
+
+      );      
+
+    }      if (response.statusCode == 200) {
+
+  }        final profile = UserProfile.fromJson(response.data['data']);
+
+        return ApiResponse(
+
+  /// Upload profile avatar          message: 'Profile updated successfully',
+
+  Future<ApiResponse<UserProfile>> uploadAvatar(File imageFile) async {          data: profile,
+
+    try {        );
+
+      // Note: FormData handling would be implemented in HttpService      } else {
+
+      final response = await _httpService.post('/profile/avatar', {        return ApiResponse(
+
+        'avatar': imageFile.path, // This would be handled properly in HttpService          success: false,
+
+      });          message: response.data['message'] ?? 'Failed to update profile',
+
+        );
+
+      final profile = UserProfile.fromJson(response['data']);      }
+
+      return ApiResponse(    } on DioException catch (e) {
+
+        success: true,      return ApiResponse(
+
+        message: 'Avatar uploaded successfully',        success: false,
+
+        data: profile,        message: e.response?.data['message'] ?? 'Failed to update profile',
+
+      );      );
+
+    } catch (e) {    } catch (e) {
+
+      return ApiResponse(      return ApiResponse(
+
+        success: false,        success: false,
+
+        message: 'Failed to upload avatar: $e',        message: 'An unexpected error occurred: $e',
+
+      );      );
+
+    }    }
+
+  }  }
+
+
+
+  /// Change password  /// Upload profile avatar
+
+  Future<ApiResponse<void>> changePassword({  Future<ApiResponse<String>> uploadAvatar(File imageFile) async {
+
+    required String currentPassword,    try {
+
+    required String newPassword,      final formData = FormData.fromMap({
+
+    required String confirmPassword,        'avatar': await MultipartFile.fromFile(
+
+  }) async {          imageFile.path,
+
+    try {          filename: 'avatar.jpg',
+
+      await _httpService.put('/profile/change-password', {        ),
+
+        'current_password': currentPassword,      });
+
+        'new_password': newPassword,
+
+        'confirm_password': confirmPassword,      final response = await _httpService.dio.post(
+
+      });        '/profile/avatar',
+
+        data: formData,
+
+      return ApiResponse(      );
+
+        success: true,
+
+        message: 'Password changed successfully',      if (response.statusCode == 200) {
+
+      );        final avatarUrl = response.data['data']['avatar_url'] as String;
+
+    } catch (e) {        return ApiResponse(
+
+      return ApiResponse(          message: 'Avatar uploaded successfully',
+
+        success: false,          data: avatarUrl,
+
+        message: 'Failed to change password: $e',        );
+
+      );      } else {
+
+    }        return ApiResponse(
+
+  }          success: false,
+
+          message: response.data['message'] ?? 'Failed to upload avatar',
+
+  /// Delete account        );
+
+  Future<ApiResponse<void>> deleteAccount() async {      }
+
+    try {    } on DioException catch (e) {
+
+      await _httpService.delete('/profile');      return ApiResponse(
+
+        success: false,
+
+      return ApiResponse(        message: e.response?.data['message'] ?? 'Failed to upload avatar',
+
+        success: true,      );
+
+        message: 'Account deleted successfully',    } catch (e) {
+
+      );      return ApiResponse(
+
+    } catch (e) {        success: false,
+
+      return ApiResponse(        message: 'An unexpected error occurred: $e',
+
+        success: false,      );
+
+        message: 'Failed to delete account: $e',    }
+
+      );  }
+
+    }
+
+  }  /// Change password
+
+}  Future<ApiResponse<void>> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      final response = await _httpService.dio.put('/profile/password', data: {
+        'current_password': currentPassword,
+        'new_password': newPassword,
+      });
+
+      if (response.statusCode == 200) {
+        return ApiResponse(
+          message: 'Password changed successfully',
+        );
+      } else {
+        return ApiResponse(
+          success: false,
+          message: response.data['message'] ?? 'Failed to change password',
+        );
+      }
+    } on DioException catch (e) {
+      return ApiResponse(
+        success: false,
+        message: e.response?.data['message'] ?? 'Failed to change password',
+      );
+    } catch (e) {
+      return ApiResponse(
+        success: false,
+        message: 'An unexpected error occurred: $e',
+      );
+    }
+  }
+
+  /// Delete account
+  Future<ApiResponse<void>> deleteAccount(String password) async {
+    try {
+      final response = await _httpService.dio.delete('/profile', data: {
+        'password': password,
+      });
+
+      if (response.statusCode == 200) {
+        return ApiResponse(
+          message: 'Account deleted successfully',
+        );
+      } else {
+        return ApiResponse(
+          success: false,
+          message: response.data['message'] ?? 'Failed to delete account',
+        );
+      }
+    } on DioException catch (e) {
+      return ApiResponse(
+        success: false,
+        message: e.response?.data['message'] ?? 'Failed to delete account',
+      );
+    } catch (e) {
+      return ApiResponse(
+        success: false,
+        message: 'An unexpected error occurred: $e',
+      );
+    }
+  }
+}

@@ -130,7 +130,7 @@ class _CustomTextFieldState extends State<CustomTextField>
                 boxShadow: _isFocused && !hasError
                     ? [
                         BoxShadow(
-                          color: AppColors.primaryPink.withOpacity(0.2),
+                          color: AppColors.primaryPink.withValues(alpha:0.2),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -164,7 +164,7 @@ class _CustomTextFieldState extends State<CustomTextField>
                   filled: true,
                   fillColor: widget.enabled 
                       ? AppColors.inputBackground 
-                      : AppColors.lightGrey.withOpacity(0.5),
+                      : AppColors.lightGrey.withValues(alpha:0.5),
                   contentPadding: widget.contentPadding ??
                       const EdgeInsets.symmetric(
                         horizontal: AppConstants.defaultPadding,

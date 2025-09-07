@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import '../../../../core/utils/base_provider.dart';
-import '../data/models/bill.dart';
-import '../data/services/bill_service.dart';
+import '../../data/models/bill.dart';
+import '../../data/models/bill_summary.dart';
+import '../../data/services/bill_service.dart';
 
 /// Provider for managing bill state
 class BillProvider extends BaseProvider {
@@ -25,6 +25,9 @@ class BillProvider extends BaseProvider {
   bool _hasMorePages = true;
   bool get hasMorePages => _hasMorePages;
 
+  String? _error;
+  String? get error => _error;
+
   /// Load bills with optional filters
   Future<void> loadBills({
     bool refresh = false,
@@ -39,8 +42,8 @@ class BillProvider extends BaseProvider {
 
     if (!_hasMorePages && !refresh) return;
 
-    setLoading(refresh ? true : false);
-    setError(null);
+  setLoading(refresh ? true : false);
+  setError('');
 
     try {
       final response = await _billService.getBills(
@@ -76,9 +79,8 @@ class BillProvider extends BaseProvider {
   Future<void> loadSummary() async {
     try {
       final response = await _billService.getBillSummary();
-      
       if (response.success && response.data != null) {
-        _summary = response.data;
+        _summary = BillSummary.fromJson(response.data!);
         notifyListeners();
       }
     } catch (e) {
@@ -92,10 +94,10 @@ class BillProvider extends BaseProvider {
     String? transactionId,
   }) async {
     setLoading(true);
-    setError(null);
+    setError('');
 
     try {
-      final response = await _billService.payBill(
+      final response = await _billService.markAsPaid(
         billId,
         paymentMethod: paymentMethod,
         transactionId: transactionId,
@@ -107,10 +109,8 @@ class BillProvider extends BaseProvider {
         if (billIndex != -1) {
           _bills[billIndex] = response.data!;
         }
-        
         // Refresh summary
         loadSummary();
-        
         return true;
       } else {
         setError(response.message);
@@ -199,7 +199,7 @@ class BillProvider extends BaseProvider {
     _typeFilter = null;
     _currentPage = 1;
     _hasMorePages = true;
-    setError(null);
-    setLoading(false);
+  setError('');
+  setLoading(false);
   }
 }

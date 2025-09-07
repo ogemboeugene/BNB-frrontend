@@ -29,7 +29,7 @@ abstract class BaseProvider extends ChangeNotifier {
   void setError(String message) {
     if (_isDisposed) return;
     _errorMessage = message;
-    _logger.e('${runtimeType} error: $message');
+    _logger.e('$runtimeType error: $message');
     notifyListeners();
   }
 
@@ -65,7 +65,7 @@ abstract class BaseProvider extends ChangeNotifier {
       final result = await operation;
       return result;
     } catch (e) {
-      _logger.e('${runtimeType} async operation failed: $e');
+      _logger.e('$runtimeType async operation failed: $e');
       setError(errorMessage ?? 'An error occurred');
       return null;
     } finally {
@@ -76,7 +76,7 @@ abstract class BaseProvider extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
-    _logger.d('${runtimeType} disposed');
+    _logger.d('$runtimeType disposed');
     super.dispose();
   }
 }

@@ -1,27 +1,26 @@
-import 'dart:io';
-import 'package:dio/dio.dart';
 import '../../../../core/utils/http_service.dart';
 import '../../../../core/utils/api_response.dart';
-import '../models/complaint.dart';
+import '../../../../core/errors/exceptions.dart';
+import '../models/complaint_models.dart';
 
-/// Service for complaint-related API operations
+/// Service for managing complaints in the WillingHost BNB Management System
 class ComplaintService {
   final HttpService _httpService;
 
   ComplaintService(this._httpService);
 
-  /// Get all complaints for the current user
+  /// Get all complaints
   Future<ApiResponse<List<Complaint>>> getComplaints({
+    int page = 1,
+    int limit = 10,
     ComplaintStatus? status,
     ComplaintCategory? category,
     ComplaintPriority? priority,
-    int page = 1,
-    int limit = 20,
   }) async {
     try {
-      final queryParams = <String, dynamic>{
-        'page': page,
-        'limit': limit,
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'limit': limit.toString(),
       };
 
       if (status != null) {
@@ -34,222 +33,155 @@ class ComplaintService {
         queryParams['priority'] = priority.name;
       }
 
-      final response = await _httpService.dio.get(
-        '/complaints',
+      final response = await _httpService.get(
+        '/api/complaints',
         queryParameters: queryParams,
       );
 
-      if (response.statusCode == 200) {
-        final complaintsData = response.data['data']['complaints'] as List;
-        final complaints = complaintsData.map((json) => Complaint.fromJson(json)).toList();
-        
-        return ApiResponse(
-          message: 'Complaints loaded successfully',
-          data: complaints,
-        );
-      } else {
-        return ApiResponse(
-          success: false,
-          message: response.data['message'] ?? 'Failed to load complaints',
-        );
-      }
-    } on DioException catch (e) {
-      return ApiResponse(
-        success: false,
-        message: e.response?.data['message'] ?? 'Failed to load complaints',
+      final complaints = (response['data']['complaints'] as List)
+          .map((json) => Complaint.fromJson(json))
+          .toList();
+
+      return ApiResponse.success(
+        message: 'Complaints loaded successfully',
+        data: complaints,
       );
     } catch (e) {
-      return ApiResponse(
-        success: false,
-        message: 'An unexpected error occurred: $e',
-      );
+      throw ApiException(message: 'Failed to fetch complaints: $e');
     }
   }
 
-  /// Get a specific complaint by ID
-  Future<ApiResponse<Complaint>> getComplaint(int complaintId) async {
+  /// Get complaint by ID
+  Future<ApiResponse<Complaint>> getComplaint(int id) async {
     try {
-      final response = await _httpService.dio.get('/complaints/$complaintId');
+      final response = await _httpService.get('/api/complaints/$id');
 
-      if (response.statusCode == 200) {
-        final complaint = Complaint.fromJson(response.data['data']);
-        return ApiResponse(
-          message: 'Complaint loaded successfully',
-          data: complaint,
-        );
-      } else {
-        return ApiResponse(
-          success: false,
-          message: response.data['message'] ?? 'Failed to load complaint',
-        );
-      }
-    } on DioException catch (e) {
-      return ApiResponse(
-        success: false,
-        message: e.response?.data['message'] ?? 'Failed to load complaint',
+      final complaint = Complaint.fromJson(response['data']['complaint']);
+      return ApiResponse.success(
+        message: 'Complaint loaded successfully',
+        data: complaint,
       );
     } catch (e) {
-      return ApiResponse(
-        success: false,
-        message: 'An unexpected error occurred: $e',
-      );
+      throw ApiException(message: 'Failed to get complaint details: $e');
     }
   }
 
-  /// Submit a new complaint
+  /// Create a new complaint
   Future<ApiResponse<Complaint>> createComplaint({
     required String title,
     required String description,
     required ComplaintCategory category,
     required ComplaintPriority priority,
-    int? bnbId,
-    List<File>? attachments,
+    String? bnbId,
+    List<String>? attachments,
   }) async {
     try {
-      final formData = FormData.fromMap({
+      final data = {
         'title': title,
         'description': description,
         'category': category.name,
         'priority': priority.name,
         if (bnbId != null) 'bnb_id': bnbId,
-      });
+        if (attachments != null) 'attachments': attachments,
+      };
+      
+      final response = await _httpService.post('/api/complaints', data: data);
 
-      // Add attachments if provided
-      if (attachments != null && attachments.isNotEmpty) {
-        for (int i = 0; i < attachments.length; i++) {
-          formData.files.add(
-            MapEntry(
-              'attachments[$i]',
-              await MultipartFile.fromFile(
-                attachments[i].path,
-                filename: 'attachment_$i.jpg',
-              ),
-            ),
-          );
-        }
-      }
-
-      final response = await _httpService.dio.post('/complaints', data: formData);
-
-      if (response.statusCode == 201) {
-        final complaint = Complaint.fromJson(response.data['data']);
-        return ApiResponse(
-          message: 'Complaint submitted successfully',
-          data: complaint,
-        );
-      } else {
-        return ApiResponse(
-          success: false,
-          message: response.data['message'] ?? 'Failed to submit complaint',
-        );
-      }
-    } on DioException catch (e) {
-      return ApiResponse(
-        success: false,
-        message: e.response?.data['message'] ?? 'Failed to submit complaint',
+      final complaint = Complaint.fromJson(response['data']['complaint']);
+      return ApiResponse.success(
+        message: 'Complaint created successfully',
+        data: complaint,
       );
     } catch (e) {
-      return ApiResponse(
-        success: false,
-        message: 'An unexpected error occurred: $e',
-      );
+      throw ApiException(message: 'Failed to create complaint: $e');
     }
   }
 
-  /// Update complaint status (usually done by admin)
-  Future<ApiResponse<Complaint>> updateComplaintStatus(
-    int complaintId,
-    ComplaintStatus status,
-    {String? resolution}
-  ) async {
+  /// Update complaint
+  Future<ApiResponse<Complaint>> updateComplaint(int id, Map<String, dynamic> data) async {
     try {
-      final response = await _httpService.dio.put('/complaints/$complaintId/status', data: {
-        'status': status.name,
-        if (resolution != null) 'resolution': resolution,
-      });
+      final response = await _httpService.put('/api/complaints/$id', data: data);
 
-      if (response.statusCode == 200) {
-        final complaint = Complaint.fromJson(response.data['data']);
-        return ApiResponse(
-          message: 'Complaint status updated successfully',
-          data: complaint,
-        );
-      } else {
-        return ApiResponse(
-          success: false,
-          message: response.data['message'] ?? 'Failed to update complaint status',
-        );
-      }
-    } on DioException catch (e) {
-      return ApiResponse(
-        success: false,
-        message: e.response?.data['message'] ?? 'Failed to update complaint status',
+      final complaint = Complaint.fromJson(response['data']['complaint']);
+      return ApiResponse.success(
+        message: 'Complaint updated successfully',
+        data: complaint,
       );
     } catch (e) {
-      return ApiResponse(
-        success: false,
-        message: 'An unexpected error occurred: $e',
+      throw ApiException(message: 'Failed to update complaint: $e');
+    }
+  }
+
+  /// Delete complaint
+  Future<ApiResponse<void>> deleteComplaint(int id) async {
+    try {
+      await _httpService.delete('/api/complaints/$id');
+
+      return ApiResponse.success(
+        message: 'Complaint deleted successfully',
       );
+    } catch (e) {
+      throw ApiException(message: 'Failed to delete complaint: $e');
     }
   }
 
   /// Get complaint statistics
   Future<ApiResponse<ComplaintStats>> getComplaintStats() async {
     try {
-      final response = await _httpService.dio.get('/complaints/stats');
+      final response = await _httpService.get('/api/complaints/stats');
 
-      if (response.statusCode == 200) {
-        final stats = ComplaintStats.fromJson(response.data['data']);
-        return ApiResponse(
-          message: 'Complaint stats loaded successfully',
-          data: stats,
-        );
-      } else {
-        return ApiResponse(
-          success: false,
-          message: response.data['message'] ?? 'Failed to load complaint stats',
-        );
-      }
-    } on DioException catch (e) {
-      return ApiResponse(
-        success: false,
-        message: e.response?.data['message'] ?? 'Failed to load complaint stats',
+      final stats = ComplaintStats.fromJson(response['data']['stats']);
+      return ApiResponse.success(
+        message: 'Complaint stats loaded successfully',
+        data: stats,
       );
     } catch (e) {
-      return ApiResponse(
-        success: false,
-        message: 'An unexpected error occurred: $e',
-      );
+      throw ApiException(message: 'Failed to fetch complaint stats: $e');
     }
   }
-}
 
-/// Complaint statistics model
-class ComplaintStats {
-  final int totalComplaints;
-  final int openComplaints;
-  final int inProgressComplaints;
-  final int resolvedComplaints;
-  final int closedComplaints;
-  final double averageResolutionTime; // in hours
+  /// Update complaint status
+  Future<ApiResponse<Complaint>> updateComplaintStatus(
+    int id, 
+    ComplaintStatus status, {
+    String? resolution,
+  }) async {
+    try {
+      final data = {'status': status.name};
+      if (resolution != null) {
+        data['resolution'] = resolution;
+      }
+      
+      final response = await _httpService.put(
+        '/api/complaints/$id/status',
+        data: data,
+      );
 
-  const ComplaintStats({
-    required this.totalComplaints,
-    required this.openComplaints,
-    required this.inProgressComplaints,
-    required this.resolvedComplaints,
-    required this.closedComplaints,
-    required this.averageResolutionTime,
-  });
+      final complaint = Complaint.fromJson(response['data']['complaint']);
+      return ApiResponse.success(
+        message: 'Complaint status updated successfully',
+        data: complaint,
+      );
+    } catch (e) {
+      throw ApiException(message: 'Failed to update complaint status: $e');
+    }
+  }
 
-  factory ComplaintStats.fromJson(Map<String, dynamic> json) {
-    return ComplaintStats(
-      totalComplaints: json['total_complaints'] as int,
-      openComplaints: json['open_complaints'] as int,
-      inProgressComplaints: json['in_progress_complaints'] as int,
-      resolvedComplaints: json['resolved_complaints'] as int,
-      closedComplaints: json['closed_complaints'] as int,
-      averageResolutionTime: (json['average_resolution_time'] as num).toDouble(),
-    );
+  /// Add response to complaint
+  Future<ApiResponse<Complaint>> addComplaintResponse(int id, String response) async {
+    try {
+      final result = await _httpService.post(
+        '/api/complaints/$id/responses',
+        data: {'response': response},
+      );
+
+      final complaint = Complaint.fromJson(result['data']['complaint']);
+      return ApiResponse.success(
+        message: 'Response added successfully',
+        data: complaint,
+      );
+    } catch (e) {
+      throw ApiException(message: 'Failed to add complaint response: $e');
+    }
   }
 }

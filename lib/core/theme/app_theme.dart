@@ -52,14 +52,14 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.backgroundGrey,
 
       // Card theme
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         elevation: AppConstants.defaultElevation,
         color: AppColors.cardBackground,
         shadowColor: AppColors.shadowLight,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppConstants.cardBorderRadius),
         ),
-        margin: const EdgeInsets.all(AppConstants.smallPadding),
+        margin: EdgeInsets.all(AppConstants.smallPadding),
       ),
 
       // Elevated Button theme
@@ -195,9 +195,9 @@ class AppTheme {
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return AppColors.primaryPink.withOpacity(0.5);
+            return AppColors.primaryPink.withValues(alpha: 0.5);
           }
-          return AppColors.lightGrey.withOpacity(0.5);
+          return AppColors.lightGrey.withValues(alpha: 0.5);
         }),
       ),
 
@@ -206,7 +206,7 @@ class AppTheme {
         activeTrackColor: AppColors.primaryPink,
         inactiveTrackColor: AppColors.lightGrey,
         thumbColor: AppColors.primaryPink,
-        overlayColor: AppColors.primaryPink.withOpacity(0.2),
+        overlayColor: AppColors.primaryPink.withValues(alpha: 0.2),
         valueIndicatorColor: AppColors.primaryPurple,
         valueIndicatorTextStyle: AppTextStyles.bodySmall.copyWith(
           color: AppColors.onPrimaryText,
@@ -221,12 +221,12 @@ class AppTheme {
       ),
 
       // Tab Bar theme
-      tabBarTheme: TabBarTheme(
+      tabBarTheme: const TabBarThemeData(
         labelColor: AppColors.primaryPink,
         unselectedLabelColor: AppColors.mediumGrey,
         labelStyle: AppTextStyles.tabSelected,
         unselectedLabelStyle: AppTextStyles.tabUnselected,
-        indicator: const UnderlineTabIndicator(
+        indicator: UnderlineTabIndicator(
           borderSide: BorderSide(color: AppColors.primaryPink, width: 3),
         ),
         indicatorColor: AppColors.primaryPink,
@@ -264,7 +264,7 @@ class AppTheme {
       ),
 
       // Dialog theme
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: AppColors.white,
         elevation: 8,
         shadowColor: AppColors.shadowMedium,
@@ -289,7 +289,7 @@ class AppTheme {
       // Chip theme
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.inputBackground,
-        selectedColor: AppColors.primaryPink.withOpacity(0.2),
+        selectedColor: AppColors.primaryPink.withValues(alpha: 0.2),
         labelStyle: AppTextStyles.bodySmall,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),

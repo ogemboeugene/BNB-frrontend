@@ -16,51 +16,51 @@ class ApiException implements Exception {
 
 class NetworkException extends ApiException {
   const NetworkException({
-    String message = 'Network connection failed',
-    int? statusCode,
-    dynamic data,
-  }) : super(message: message, statusCode: statusCode, data: data);
+    super.message = 'Network connection failed',
+    super.statusCode,
+    super.data,
+  });
 }
 
 class ServerException extends ApiException {
   const ServerException({
-    String message = 'Server error occurred',
-    int? statusCode,
-    dynamic data,
-  }) : super(message: message, statusCode: statusCode, data: data);
+    super.message = 'Server error occurred',
+    super.statusCode,
+    super.data,
+  });
 }
 
 class UnauthorizedException extends ApiException {
   const UnauthorizedException({
-    String message = 'Unauthorized access',
-    int? statusCode = 401,
-    dynamic data,
-  }) : super(message: message, statusCode: statusCode, data: data);
+    super.message = 'Unauthorized access',
+    super.statusCode = 401,
+    super.data,
+  });
 }
 
 class ValidationException extends ApiException {
   final Map<String, List<String>>? errors;
 
   const ValidationException({
-    String message = 'Validation failed',
-    int? statusCode = 422,
-    dynamic data,
+    super.message = 'Validation failed',
+    super.statusCode = 422,
+    super.data,
     this.errors,
-  }) : super(message: message, statusCode: statusCode, data: data);
+  });
 }
 
 class NotFoundException extends ApiException {
   const NotFoundException({
-    String message = 'Resource not found',
-    int? statusCode = 404,
-    dynamic data,
-  }) : super(message: message, statusCode: statusCode, data: data);
+    super.message = 'Resource not found',
+    super.statusCode = 404,
+    super.data,
+  });
 }
 
 class TimeoutException extends ApiException {
   const TimeoutException({
-    String message = 'Request timeout',
-    int? statusCode,
-    dynamic data,
-  }) : super(message: message, statusCode: statusCode, data: data);
+    super.message = 'Request timeout',
+    super.statusCode,
+    super.data,
+  });
 }

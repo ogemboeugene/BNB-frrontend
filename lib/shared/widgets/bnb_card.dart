@@ -139,8 +139,8 @@ class BnbCard extends StatelessWidget {
                 ),
                 gradient: LinearGradient(
                   colors: [
-                    AppColors.primaryPurple.withOpacity(0.3),
-                    AppColors.primaryPink.withOpacity(0.3),
+                    AppColors.primaryPurple.withValues(alpha:0.3),
+                    AppColors.primaryPink.withValues(alpha:0.3),
                   ],
                 ),
               ),
@@ -199,7 +199,7 @@ class BnbCard extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(AppConstants.smallPadding),
                   decoration: BoxDecoration(
-                    color: AppColors.white.withOpacity(0.9),
+                    color: AppColors.white.withValues(alpha:0.9),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -222,7 +222,7 @@ class BnbCard extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.dark.withOpacity(0.7),
+                  color: AppColors.dark.withValues(alpha:0.7),
                   borderRadius: BorderRadius.circular(AppConstants.buttonBorderRadius),
                 ),
                 child: Row(
@@ -271,7 +271,7 @@ class BnbCard extends StatelessWidget {
               vertical: 2,
             ),
             decoration: BoxDecoration(
-              color: AppColors.success.withOpacity(0.1),
+              color: AppColors.success.withValues(alpha:0.1),
               borderRadius: BorderRadius.circular(AppConstants.buttonBorderRadius),
             ),
             child: Row(
@@ -406,8 +406,8 @@ class BnbCard extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: bnb.isAvailableForBooking 
-                ? AppColors.success.withOpacity(0.1)
-                : AppColors.warning.withOpacity(0.1),
+                ? AppColors.success.withValues(alpha:0.1)
+                : AppColors.warning.withValues(alpha:0.1),
             borderRadius: BorderRadius.circular(AppConstants.buttonBorderRadius),
           ),
           child: Text(

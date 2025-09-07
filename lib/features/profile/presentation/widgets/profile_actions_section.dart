@@ -26,7 +26,7 @@ class ProfileActionsSection extends StatelessWidget {
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha:0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -103,11 +103,11 @@ class ProfileActionsSection extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: isDestructive 
-                    ? AppColors.error.withOpacity(0.3)
+                    ? AppColors.error.withValues(alpha:0.3)
                     : AppColors.border,
               ),
               color: isDestructive 
-                  ? AppColors.error.withOpacity(0.05)
+                  ? AppColors.error.withValues(alpha:0.05)
                   : Colors.transparent,
             ),
             child: Row(
@@ -115,7 +115,7 @@ class ProfileActionsSection extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.1),
+                    color: color.withValues(alpha:0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
@@ -145,7 +145,7 @@ class ProfileActionsSection extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           color: isDestructive 
-                              ? AppColors.error.withOpacity(0.7)
+                              ? AppColors.error.withValues(alpha:0.7)
                               : AppColors.textSecondary,
                         ),
                       ),

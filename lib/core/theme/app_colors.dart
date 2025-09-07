@@ -5,6 +5,8 @@ class AppColors {
   // Primary Brand Colors
   static const Color primaryPurple = Color(0xFF662D91);
   static const Color primaryPink = Color(0xFFD91C77);
+  static const Color primary = primaryPurple; // Alias for primary
+  static const Color secondary = Color(0xFF06B6D4); // Cyan
   
   // Gradient Definition
   static const LinearGradient primaryGradient = LinearGradient(
@@ -41,6 +43,8 @@ class AppColors {
   static const Color lightGrey = Color(0xFF999999);
   static const Color backgroundGrey = Color(0xFFF5F5F5);
   static const Color cardBackground = Color(0xFFFAFAFA);
+  static const Color surface = white; // Alias for surface
+  static const Color border = Color(0xFFE0E0E0); // Border color
 
   // Semantic Colors
   static const Color success = Color(0xFF4CAF50);
@@ -51,6 +55,8 @@ class AppColors {
   // Text Colors
   static const Color primaryText = Color(0xFF212121);
   static const Color secondaryText = Color(0xFF757575);
+  static const Color textPrimary = primaryText; // Alias
+  static const Color textSecondary = secondaryText; // Alias
   static const Color hintText = Color(0xFFBDBDBD);
   static const Color onPrimaryText = Color(0xFFFFFFFF);
 
@@ -87,8 +93,8 @@ class AppColors {
   static LinearGradient getGradientWithOpacity(double opacity) {
     return LinearGradient(
       colors: [
-        primaryPurple.withOpacity(opacity),
-        primaryPink.withOpacity(opacity),
+        primaryPurple.withValues(alpha: opacity),
+        primaryPink.withValues(alpha: opacity),
       ],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,

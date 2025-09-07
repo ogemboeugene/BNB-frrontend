@@ -28,7 +28,7 @@ class BillListItem extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha:0.05),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -169,7 +169,7 @@ class BillListItem extends StatelessWidget {
                   child: CustomButton(
                     text: bill.isOverdue ? 'Pay Now (Overdue)' : 'Pay Now',
                     onPressed: () => onPayPressed(bill),
-                    style: bill.isOverdue ? ButtonStyle.secondary : ButtonStyle.primary,
+                    style: bill.isOverdue ? CustomButtonStyle.outline : CustomButtonStyle.filled,
                     isFullWidth: true,
                   ),
                 ),
@@ -207,7 +207,7 @@ class BillListItem extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha:0.1),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -234,9 +234,9 @@ class BillListItem extends StatelessWidget {
 
   Color _getBorderColor() {
     if (bill.isOverdue) {
-      return AppColors.error.withOpacity(0.3);
+      return AppColors.error.withValues(alpha:0.3);
     } else if (bill.isPaid) {
-      return AppColors.success.withOpacity(0.3);
+      return AppColors.success.withValues(alpha:0.3);
     } else {
       return AppColors.border;
     }

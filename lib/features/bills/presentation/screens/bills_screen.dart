@@ -142,7 +142,7 @@ class _BillsScreenState extends State<BillsScreen> {
           Icon(
             Icons.receipt_long_outlined,
             size: 64,
-            color: AppColors.textSecondary.withOpacity(0.5),
+            color: AppColors.textSecondary.withValues(alpha:0.5),
           ),
           const SizedBox(height: 16),
           Text(
@@ -165,7 +165,7 @@ class _BillsScreenState extends State<BillsScreen> {
             onPressed: () {
               context.read<BillProvider>().loadBills(refresh: true);
             },
-            style: ButtonStyle.outline,
+            style: CustomButtonStyle.outline,
           ),
         ],
       ),
@@ -176,6 +176,7 @@ class _BillsScreenState extends State<BillsScreen> {
     final paymentMethod = await _showPaymentMethodDialog();
     if (paymentMethod == null) return;
 
+    if (!mounted) return;
     final success = await context.read<BillProvider>().payBill(
       bill.id,
       paymentMethod: paymentMethod,
@@ -191,7 +192,11 @@ class _BillsScreenState extends State<BillsScreen> {
         );
       } else {
         final error = context.read<BillProvider>().error;
-        ErrorDialog.show(context, error ?? 'Payment failed');
+        ErrorDialog.show(
+          context,
+          title: 'Payment Failed',
+          message: error ?? 'Payment failed',
+        );
       }
     }
   }

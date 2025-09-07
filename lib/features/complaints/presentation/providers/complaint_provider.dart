@@ -1,8 +1,7 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
 import '../../../../core/utils/base_provider.dart';
-import '../data/models/complaint.dart';
-import '../data/services/complaint_service.dart';
+import '../../data/models/complaint_models.dart';
+import '../../data/services/complaint_service.dart';
 
 /// Provider for managing complaint state
 class ComplaintProvider extends BaseProvider {
@@ -29,6 +28,10 @@ class ComplaintProvider extends BaseProvider {
   bool _hasMorePages = true;
   bool get hasMorePages => _hasMorePages;
 
+  bool _isLoading = false;
+  @override
+  bool get isLoading => _isLoading;
+
   /// Load complaints with optional filters
   Future<void> loadComplaints({
     bool refresh = false,
@@ -45,7 +48,7 @@ class ComplaintProvider extends BaseProvider {
     if (!_hasMorePages && !refresh) return;
 
     setLoading(refresh ? true : false);
-    setError(null);
+    setError('');
 
     try {
       final response = await _complaintService.getComplaints(
@@ -70,7 +73,7 @@ class ComplaintProvider extends BaseProvider {
         _categoryFilter = category ?? _categoryFilter;
         _priorityFilter = priority ?? _priorityFilter;
       } else {
-        setError(response.message);
+        setError(response.message ?? 'Failed to load complaints');
       }
     } catch (e) {
       setError('Failed to load complaints: $e');
@@ -103,7 +106,7 @@ class ComplaintProvider extends BaseProvider {
     List<File>? attachments,
   }) async {
     setLoading(true);
-    setError(null);
+    setError('');
 
     try {
       final response = await _complaintService.createComplaint(
@@ -111,8 +114,8 @@ class ComplaintProvider extends BaseProvider {
         description: description,
         category: category,
         priority: priority,
-        bnbId: bnbId,
-        attachments: attachments,
+        bnbId: bnbId?.toString(),
+        attachments: attachments?.map((file) => file.path).toList(),
       );
 
       if (response.success && response.data != null) {
@@ -124,7 +127,7 @@ class ComplaintProvider extends BaseProvider {
         
         return true;
       } else {
-        setError(response.message);
+        setError(response.message ?? 'Failed to submit complaint');
         return false;
       }
     } catch (e) {
@@ -141,14 +144,14 @@ class ComplaintProvider extends BaseProvider {
     ComplaintStatus status,
     {String? resolution}
   ) async {
-    setLoading(true, silent: true);
-    setError(null);
+    setLoading(true);
+    clearError();
 
     try {
       final response = await _complaintService.updateComplaintStatus(
         complaintId,
         status,
-        resolution: resolution,
+        resolution: resolution ?? '',
       );
 
       if (response.success && response.data != null) {
@@ -163,14 +166,15 @@ class ComplaintProvider extends BaseProvider {
         
         return true;
       } else {
-        setError(response.message);
+        setError(response.message ?? 'Failed to update complaint status');
         return false;
       }
     } catch (e) {
       setError('Failed to update complaint: $e');
       return false;
     } finally {
-      setLoading(false, silent: true);
+      _isLoading = false;
+      notifyListeners();
     }
   }
 
@@ -262,7 +266,7 @@ class ComplaintProvider extends BaseProvider {
     _priorityFilter = null;
     _currentPage = 1;
     _hasMorePages = true;
-    setError(null);
+    setError('');
     setLoading(false);
   }
 }

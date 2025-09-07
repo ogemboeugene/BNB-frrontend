@@ -116,7 +116,7 @@ class _GradientButtonState extends State<GradientButton>
                     ? null
                     : [
                         BoxShadow(
-                          color: gradientColors.first.withOpacity(0.3),
+                          color: gradientColors.first.withValues(alpha: 0.3),
                           blurRadius: 8,
                           offset: const Offset(0, 4),
                         ),

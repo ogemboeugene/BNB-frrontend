@@ -87,6 +87,43 @@ class Complaint {
   }
 }
 
+/// Complaint stats model
+class ComplaintStats {
+  final int total;
+  final int open;
+  final int inProgress;
+  final int resolved;
+  final int closed;
+
+  ComplaintStats({
+    required this.total,
+    required this.open,
+    required this.inProgress,
+    required this.resolved,
+    required this.closed,
+  });
+
+  factory ComplaintStats.fromJson(Map<String, dynamic> json) {
+    return ComplaintStats(
+      total: json['total'] ?? 0,
+      open: json['open'] ?? 0,
+      inProgress: json['in_progress'] ?? 0,
+      resolved: json['resolved'] ?? 0,
+      closed: json['closed'] ?? 0,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'total': total,
+      'open': open,
+      'in_progress': inProgress,
+      'resolved': resolved,
+      'closed': closed,
+    };
+  }
+}
+
 /// Complaint category enumeration
 enum ComplaintCategory {
   booking,

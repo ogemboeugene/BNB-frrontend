@@ -138,10 +138,10 @@ class BillFilters extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? chipColor : chipColor.withOpacity(0.1),
+          color: isSelected ? chipColor : chipColor.withValues(alpha:0.1),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: chipColor.withOpacity(0.3),
+            color: chipColor.withValues(alpha:0.3),
           ),
         ),
         child: Text(
@@ -170,10 +170,10 @@ class BillFilters extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected 
               ? AppColors.primary 
-              : AppColors.primary.withOpacity(0.1),
+              : AppColors.primary.withValues(alpha:0.1),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: AppColors.primary.withOpacity(0.3),
+            color: AppColors.primary.withValues(alpha:0.3),
           ),
         ),
         child: Text(

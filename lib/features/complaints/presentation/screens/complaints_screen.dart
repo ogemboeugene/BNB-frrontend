@@ -7,7 +7,7 @@ import '../providers/complaint_provider.dart';
 import '../widgets/complaint_stats_card.dart';
 import '../widgets/complaint_filters.dart';
 import '../widgets/complaint_list_item.dart';
-import '../../data/models/complaint.dart';
+import '../../data/models/complaint_models.dart';
 
 /// Complaints screen displaying user complaints and submission
 class ComplaintsScreen extends StatefulWidget {
@@ -152,7 +152,7 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
           Icon(
             Icons.support_agent_outlined,
             size: 64,
-            color: AppColors.textSecondary.withOpacity(0.5),
+            color: AppColors.textSecondary.withValues(alpha:0.5),
           ),
           const SizedBox(height: 16),
           Text(
@@ -185,7 +185,7 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
                 onPressed: () {
                   context.read<ComplaintProvider>().loadComplaints(refresh: true);
                 },
-                style: ButtonStyle.outline,
+                style: CustomButtonStyle.outline,
               ),
             ],
           ),

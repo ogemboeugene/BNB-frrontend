@@ -110,7 +110,6 @@ class _RegisterScreenState extends State<RegisterScreen>
       email: _emailController.text,
       password: _passwordController.text,
       passwordConfirmation: _confirmPasswordController.text,
-      role: _selectedRole,
     );
 
     if (mounted) {
@@ -337,7 +336,7 @@ class _RegisterScreenState extends State<RegisterScreen>
           padding: const EdgeInsets.all(AppConstants.defaultPadding),
           decoration: BoxDecoration(
             color: isSelected 
-                ? AppColors.primaryPink.withOpacity(0.1)
+                ? AppColors.primaryPink.withValues(alpha: 0.1)
                 : AppColors.inputBackground,
             border: Border.all(
               color: isSelected 

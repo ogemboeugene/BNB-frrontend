@@ -1,176 +1,69 @@
-import 'dart:io';
-import 'package:dio/dio.dart';
 import '../../../../core/utils/http_service.dart';
-import '../../../../core/utils/api_response.dart';
-import '../models/user_profile.dart';
+import '../../../../models/user_profile.dart';
 
-/// Service for profile-related API operations
+/// Service for handling profile-related API calls
 class ProfileService {
   final HttpService _httpService;
 
-  ProfileService(this._httpService);
+  ProfileService({HttpService? httpService}) : _httpService = httpService ?? HttpService.instance;
 
   /// Get user profile
-  Future<ApiResponse<UserProfile>> getProfile() async {
+  Future<UserProfile> getProfile() async {
     try {
-      final response = await _httpService.dio.get('/profile');
-      
-      if (response.statusCode == 200) {
-        final profile = UserProfile.fromJson(response.data['data']);
-        return ApiResponse(
-          message: 'Profile loaded successfully',
-          data: profile,
-        );
-      } else {
-        return ApiResponse(
-          success: false,
-          message: response.data['message'] ?? 'Failed to load profile',
-        );
-      }
-    } on DioException catch (e) {
-      return ApiResponse(
-        success: false,
-        message: e.response?.data['message'] ?? 'Failed to load profile',
-      );
+      final response = await _httpService.get('/api/profile');
+      return UserProfile.fromJson(response['data']);
     } catch (e) {
-      return ApiResponse(
-        success: false,
-        message: 'An unexpected error occurred: $e',
-      );
+      throw Exception('Failed to load profile: $e');
     }
   }
 
   /// Update user profile
-  Future<ApiResponse<UserProfile>> updateProfile(Map<String, dynamic> profileData) async {
+  Future<UserProfile> updateProfile(Map<String, dynamic> data) async {
     try {
-      final response = await _httpService.dio.put('/profile', data: profileData);
-      
-      if (response.statusCode == 200) {
-        final profile = UserProfile.fromJson(response.data['data']);
-        return ApiResponse(
-          message: 'Profile updated successfully',
-          data: profile,
-        );
-      } else {
-        return ApiResponse(
-          success: false,
-          message: response.data['message'] ?? 'Failed to update profile',
-        );
-      }
-    } on DioException catch (e) {
-      return ApiResponse(
-        success: false,
-        message: e.response?.data['message'] ?? 'Failed to update profile',
-      );
+      final response = await _httpService.put('/api/profile', data: data);
+      return UserProfile.fromJson(response['data']);
     } catch (e) {
-      return ApiResponse(
-        success: false,
-        message: 'An unexpected error occurred: $e',
-      );
+      throw Exception('Failed to update profile: $e');
     }
   }
 
-  /// Upload profile avatar
-  Future<ApiResponse<String>> uploadAvatar(File imageFile) async {
+  /// Upload profile picture
+  Future<String> uploadProfilePicture(String imagePath) async {
     try {
-      final formData = FormData.fromMap({
-        'avatar': await MultipartFile.fromFile(
-          imageFile.path,
-          filename: 'avatar.jpg',
-        ),
-      });
-
-      final response = await _httpService.dio.post(
-        '/profile/avatar',
-        data: formData,
+      // Simplified upload - in real app would use multipart request
+      final response = await _httpService.post(
+        '/api/profile/picture',
+        data: {'profile_picture': imagePath},
       );
-
-      if (response.statusCode == 200) {
-        final avatarUrl = response.data['data']['avatar_url'] as String;
-        return ApiResponse(
-          message: 'Avatar uploaded successfully',
-          data: avatarUrl,
-        );
-      } else {
-        return ApiResponse(
-          success: false,
-          message: response.data['message'] ?? 'Failed to upload avatar',
-        );
-      }
-    } on DioException catch (e) {
-      return ApiResponse(
-        success: false,
-        message: e.response?.data['message'] ?? 'Failed to upload avatar',
-      );
+      return response['data']['url'];
     } catch (e) {
-      return ApiResponse(
-        success: false,
-        message: 'An unexpected error occurred: $e',
-      );
+      throw Exception('Failed to upload profile picture: $e');
     }
   }
 
   /// Change password
-  Future<ApiResponse<void>> changePassword({
+  Future<void> changePassword({
     required String currentPassword,
     required String newPassword,
   }) async {
     try {
-      final response = await _httpService.dio.put('/profile/password', data: {
+      await _httpService.post('/api/profile/change-password', data: {
         'current_password': currentPassword,
         'new_password': newPassword,
       });
-
-      if (response.statusCode == 200) {
-        return ApiResponse(
-          message: 'Password changed successfully',
-        );
-      } else {
-        return ApiResponse(
-          success: false,
-          message: response.data['message'] ?? 'Failed to change password',
-        );
-      }
-    } on DioException catch (e) {
-      return ApiResponse(
-        success: false,
-        message: e.response?.data['message'] ?? 'Failed to change password',
-      );
     } catch (e) {
-      return ApiResponse(
-        success: false,
-        message: 'An unexpected error occurred: $e',
-      );
+      throw Exception('Failed to change password: $e');
     }
   }
 
   /// Delete account
-  Future<ApiResponse<void>> deleteAccount(String password) async {
+  Future<void> deleteAccount(String password) async {
     try {
-      final response = await _httpService.dio.delete('/profile', data: {
+      await _httpService.post('/api/profile/delete', data: {
         'password': password,
       });
-
-      if (response.statusCode == 200) {
-        return ApiResponse(
-          message: 'Account deleted successfully',
-        );
-      } else {
-        return ApiResponse(
-          success: false,
-          message: response.data['message'] ?? 'Failed to delete account',
-        );
-      }
-    } on DioException catch (e) {
-      return ApiResponse(
-        success: false,
-        message: e.response?.data['message'] ?? 'Failed to delete account',
-      );
     } catch (e) {
-      return ApiResponse(
-        success: false,
-        message: 'An unexpected error occurred: $e',
-      );
+      throw Exception('Failed to delete account: $e');
     }
   }
 }

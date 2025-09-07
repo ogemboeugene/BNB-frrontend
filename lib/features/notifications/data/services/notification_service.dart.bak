@@ -1,0 +1,560 @@
+import '../../../../core/utils/http_service.dart';import '../../../../core/utils/http_service.dart';
+
+import '../../../../models/api_response.dart';import '../../../../models/api_response.dart';
+
+import '../models/notification.dart';import '../models/notification.dart';
+
+
+
+/// Service for notification-related API operations/// Service for notification-related API operations
+
+class NotificationService {class NotificationService {
+
+  final HttpService _httpService;  final HttpService _httpService;
+
+
+
+  NotificationService(this._httpService);  NotificationService(this._httpService);
+
+
+
+  /// Get all notifications for the current user  /// Get all notifications for the current user
+
+  Future<ApiResponse<List<AppNotification>>> getNotifications({  Future<ApiResponse<List<AppNotification>>> getNotifications({
+
+    bool? isRead,    bool? isRead,
+
+    NotificationType? type,    NotificationType? type,
+
+    int page = 1,    int page = 1,
+
+    int perPage = 15,    int limit = 50,
+
+  }) async {  }) async {
+
+    try {    try {
+
+      final queryParams = <String, dynamic>{      final queryParams = <String, dynamic>{
+
+        'page': page,        'page': page,
+
+        'per_page': perPage,        'limit': limit,
+
+      };      };
+
+
+
+      if (isRead != null) {      if (isRead != null) {
+
+        queryParams['is_read'] = isRead;        queryParams['is_read'] = isRead;
+
+      }      }
+
+      if (type != null) {
+
+      if (type != null) {        queryParams['type'] = type.name;
+
+        queryParams['type'] = type.name;      }
+
+      }
+
+      final response = await _httpService.get(
+
+      final response = await _httpService.get(        '/notifications',
+
+        '/notifications',        queryParams: queryParams,
+
+        queryParams: queryParams,      );
+
+      );
+
+      return ApiResponse(
+
+      return ApiResponse(        success: true,
+
+        success: true,        message: 'Notifications loaded successfully',
+
+        message: 'Notifications loaded successfully',        data: (response['data']['notifications'] as List)
+
+        data: (response['data']['notifications'] as List)            .map((json) => AppNotification.fromJson(json))
+
+            .map((json) => AppNotification.fromJson(json))            .toList(),
+
+            .toList(),      );
+
+      );    } catch (e) {
+
+    } catch (e) {      return ApiResponse(
+
+      return ApiResponse(        success: false,
+
+        success: false,        message: 'Failed to load notifications: $e',
+
+        message: 'Failed to load notifications: $e',      );
+
+      );    }
+
+    }  }
+
+  }
+
+  /// Mark notification as read
+
+  /// Mark notification as read  Future<ApiResponse<AppNotification>> markAsRead(int notificationId) async {
+
+  Future<ApiResponse<AppNotification>> markAsRead(int notificationId) async {    try {
+
+    try {      final response = await _httpService.put('/notifications/$notificationId/read');
+
+      final response = await _httpService.put('/notifications/$notificationId/read');
+
+      final notification = AppNotification.fromJson(response['data']);
+
+      final notification = AppNotification.fromJson(response['data']);      return ApiResponse(
+
+      return ApiResponse(        success: true,
+
+        success: true,        message: 'Notification marked as read',
+
+        message: 'Notification marked as read',        data: notification,
+
+        data: notification,      );
+
+      );    } catch (e) {
+
+    } catch (e) {      return ApiResponse(
+
+      return ApiResponse(        success: false,
+
+        success: false,        message: 'Failed to mark notification as read: $e',
+
+        message: 'Failed to mark notification as read: $e',      );
+
+      );    }
+
+    }  }
+
+  }
+
+  /// Mark all notifications as read
+
+  /// Mark all notifications as read  Future<ApiResponse<void>> markAllAsRead() async {
+
+  Future<ApiResponse<void>> markAllAsRead() async {    try {
+
+    try {      final response = await _httpService.dio.put('/notifications/read-all');
+
+      await _httpService.put('/notifications/read-all');
+
+      if (response.statusCode == 200) {
+
+      return ApiResponse(        return ApiResponse(
+
+        success: true,          message: 'All notifications marked as read',
+
+        message: 'All notifications marked as read',        );
+
+      );      } else {
+
+    } catch (e) {        return ApiResponse(
+
+      return ApiResponse(          success: false,
+
+        success: false,          message: response.data['message'] ?? 'Failed to mark all notifications as read',
+
+        message: 'Failed to mark all notifications as read: $e',        );
+
+      );      }
+
+    }    } on DioException catch (e) {
+
+  }      return ApiResponse(
+
+        success: false,
+
+  /// Delete notification        message: e.response?.data['message'] ?? 'Failed to mark all notifications as read',
+
+  Future<ApiResponse<void>> deleteNotification(int notificationId) async {      );
+
+    try {    } catch (e) {
+
+      await _httpService.delete('/notifications/$notificationId');      return ApiResponse(
+
+        success: false,
+
+      return ApiResponse(        message: 'An unexpected error occurred: $e',
+
+        success: true,      );
+
+        message: 'Notification deleted successfully',    }
+
+      );  }
+
+    } catch (e) {
+
+      return ApiResponse(  /// Delete notification
+
+        success: false,  Future<ApiResponse<void>> deleteNotification(int notificationId) async {
+
+        message: 'Failed to delete notification: $e',    try {
+
+      );      final response = await _httpService.dio.delete('/notifications/$notificationId');
+
+    }
+
+  }      if (response.statusCode == 200) {
+
+        return ApiResponse(
+
+  /// Get notification count          message: 'Notification deleted successfully',
+
+  Future<ApiResponse<NotificationCount>> getNotificationCount() async {        );
+
+    try {      } else {
+
+      final response = await _httpService.get('/notifications/count');        return ApiResponse(
+
+          success: false,
+
+      final count = NotificationCount.fromJson(response['data']);          message: response.data['message'] ?? 'Failed to delete notification',
+
+      return ApiResponse(        );
+
+        success: true,      }
+
+        message: 'Notification count retrieved successfully',    } on DioException catch (e) {
+
+        data: count,      return ApiResponse(
+
+      );        success: false,
+
+    } catch (e) {        message: e.response?.data['message'] ?? 'Failed to delete notification',
+
+      return ApiResponse(      );
+
+        success: false,    } catch (e) {
+
+        message: 'Failed to retrieve notification count: $e',      return ApiResponse(
+
+      );        success: false,
+
+    }        message: 'An unexpected error occurred: $e',
+
+  }      );
+
+    }
+
+  /// Mark multiple notifications as read  }
+
+  Future<ApiResponse<void>> markMultipleAsRead(List<int> notificationIds) async {
+
+    try {  /// Get notification count
+
+      await _httpService.put(  Future<ApiResponse<NotificationCount>> getNotificationCount() async {
+
+        '/notifications/mark-multiple-read',    try {
+
+        {      final response = await _httpService.dio.get('/notifications/count');
+
+          'notification_ids': notificationIds,
+
+        },      if (response.statusCode == 200) {
+
+      );        final count = NotificationCount.fromJson(response.data['data']);
+
+        return ApiResponse(
+
+      return ApiResponse(          message: 'Notification count loaded successfully',
+
+        success: true,          data: count,
+
+        message: 'Selected notifications marked as read',        );
+
+      );      } else {
+
+    } catch (e) {        return ApiResponse(
+
+      return ApiResponse(          success: false,
+
+        success: false,          message: response.data['message'] ?? 'Failed to load notification count',
+
+        message: 'Failed to mark notifications as read: $e',        );
+
+      );      }
+
+    }    } on DioException catch (e) {
+
+  }      return ApiResponse(
+
+        success: false,
+
+  /// Get notification preferences        message: e.response?.data['message'] ?? 'Failed to load notification count',
+
+  Future<ApiResponse<NotificationPreferences>> getNotificationPreferences() async {      );
+
+    try {    } catch (e) {
+
+      final response = await _httpService.get('/notifications/preferences');      return ApiResponse(
+
+        success: false,
+
+      final preferences = NotificationPreferences.fromJson(response['data']);        message: 'An unexpected error occurred: $e',
+
+      return ApiResponse(      );
+
+        success: true,    }
+
+        message: 'Notification preferences retrieved successfully',  }
+
+        data: preferences,
+
+      );  /// Update notification preferences
+
+    } catch (e) {  Future<ApiResponse<NotificationPreferences>> updateNotificationPreferences(
+
+      return ApiResponse(    NotificationPreferences preferences,
+
+        success: false,  ) async {
+
+        message: 'Failed to retrieve notification preferences: $e',    try {
+
+      );      final response = await _httpService.dio.put(
+
+    }        '/notifications/preferences',
+
+  }        data: preferences.toJson(),
+
+      );
+
+  /// Update notification preferences
+
+  Future<ApiResponse<NotificationPreferences>> updateNotificationPreferences(      if (response.statusCode == 200) {
+
+    NotificationPreferences preferences,        final updatedPreferences = NotificationPreferences.fromJson(response.data['data']);
+
+  ) async {        return ApiResponse(
+
+    try {          message: 'Notification preferences updated successfully',
+
+      final response = await _httpService.put(          data: updatedPreferences,
+
+        '/notifications/preferences',        );
+
+        preferences.toJson(),      } else {
+
+      );        return ApiResponse(
+
+          success: false,
+
+      final updatedPreferences = NotificationPreferences.fromJson(response['data']);          message: response.data['message'] ?? 'Failed to update notification preferences',
+
+      return ApiResponse(        );
+
+        success: true,      }
+
+        message: 'Notification preferences updated successfully',    } on DioException catch (e) {
+
+        data: updatedPreferences,      return ApiResponse(
+
+      );        success: false,
+
+    } catch (e) {        message: e.response?.data['message'] ?? 'Failed to update notification preferences',
+
+      return ApiResponse(      );
+
+        success: false,    } catch (e) {
+
+        message: 'Failed to update notification preferences: $e',      return ApiResponse(
+
+      );        success: false,
+
+    }        message: 'An unexpected error occurred: $e',
+
+  }      );
+
+    }
+
+  /// Test notification (for debugging)  }
+
+  Future<ApiResponse<void>> sendTestNotification({
+
+    required String title,  /// Get notification preferences
+
+    required String body,  Future<ApiResponse<NotificationPreferences>> getNotificationPreferences() async {
+
+    NotificationType type = NotificationType.general,    try {
+
+  }) async {      final response = await _httpService.dio.get('/notifications/preferences');
+
+    try {
+
+      await _httpService.post(      if (response.statusCode == 200) {
+
+        '/notifications/test',        final preferences = NotificationPreferences.fromJson(response.data['data']);
+
+        {        return ApiResponse(
+
+          'title': title,          message: 'Notification preferences loaded successfully',
+
+          'body': body,          data: preferences,
+
+          'type': type.name,        );
+
+        },      } else {
+
+      );        return ApiResponse(
+
+          success: false,
+
+      return ApiResponse(          message: response.data['message'] ?? 'Failed to load notification preferences',
+
+        success: true,        );
+
+        message: 'Test notification sent successfully',      }
+
+      );    } on DioException catch (e) {
+
+    } catch (e) {      return ApiResponse(
+
+      return ApiResponse(        success: false,
+
+        success: false,        message: e.response?.data['message'] ?? 'Failed to load notification preferences',
+
+        message: 'Failed to send test notification: $e',      );
+
+      );    } catch (e) {
+
+    }      return ApiResponse(
+
+  }        success: false,
+
+        message: 'An unexpected error occurred: $e',
+
+  /// Clear all notifications      );
+
+  Future<ApiResponse<void>> clearAllNotifications() async {    }
+
+    try {  }
+
+      await _httpService.delete('/notifications/clear-all');}
+
+
+
+      return ApiResponse(/// Notification count model
+
+        success: true,class NotificationCount {
+
+        message: 'All notifications cleared successfully',  final int total;
+
+      );  final int unread;
+
+    } catch (e) {
+
+      return ApiResponse(  const NotificationCount({
+
+        success: false,    required this.total,
+
+        message: 'Failed to clear notifications: $e',    required this.unread,
+
+      );  });
+
+    }
+
+  }  factory NotificationCount.fromJson(Map<String, dynamic> json) {
+
+    return NotificationCount(
+
+  /// Get notification by ID      total: json['total'] as int,
+
+  Future<ApiResponse<AppNotification>> getNotificationById(int notificationId) async {      unread: json['unread'] as int,
+
+    try {    );
+
+      final response = await _httpService.get('/notifications/$notificationId');  }
+
+}
+
+      final notification = AppNotification.fromJson(response['data']);
+
+      return ApiResponse(/// Notification preferences model
+
+        success: true,class NotificationPreferences {
+
+        message: 'Notification retrieved successfully',  final bool pushEnabled;
+
+        data: notification,  final bool emailEnabled;
+
+      );  final bool bookingNotifications;
+
+    } catch (e) {  final bool paymentNotifications;
+
+      return ApiResponse(  final bool bnbNotifications;
+
+        success: false,  final bool complaintNotifications;
+
+        message: 'Failed to retrieve notification: $e',  final bool systemNotifications;
+
+      );  final bool marketingNotifications;
+
+    }
+
+  }  const NotificationPreferences({
+
+}    this.pushEnabled = true,
+    this.emailEnabled = true,
+    this.bookingNotifications = true,
+    this.paymentNotifications = true,
+    this.bnbNotifications = true,
+    this.complaintNotifications = true,
+    this.systemNotifications = true,
+    this.marketingNotifications = false,
+  });
+
+  factory NotificationPreferences.fromJson(Map<String, dynamic> json) {
+    return NotificationPreferences(
+      pushEnabled: json['push_enabled'] as bool? ?? true,
+      emailEnabled: json['email_enabled'] as bool? ?? true,
+      bookingNotifications: json['booking_notifications'] as bool? ?? true,
+      paymentNotifications: json['payment_notifications'] as bool? ?? true,
+      bnbNotifications: json['bnb_notifications'] as bool? ?? true,
+      complaintNotifications: json['complaint_notifications'] as bool? ?? true,
+      systemNotifications: json['system_notifications'] as bool? ?? true,
+      marketingNotifications: json['marketing_notifications'] as bool? ?? false,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'push_enabled': pushEnabled,
+      'email_enabled': emailEnabled,
+      'booking_notifications': bookingNotifications,
+      'payment_notifications': paymentNotifications,
+      'bnb_notifications': bnbNotifications,
+      'complaint_notifications': complaintNotifications,
+      'system_notifications': systemNotifications,
+      'marketing_notifications': marketingNotifications,
+    };
+  }
+
+  NotificationPreferences copyWith({
+    bool? pushEnabled,
+    bool? emailEnabled,
+    bool? bookingNotifications,
+    bool? paymentNotifications,
+    bool? bnbNotifications,
+    bool? complaintNotifications,
+    bool? systemNotifications,
+    bool? marketingNotifications,
+  }) {
+    return NotificationPreferences(
+      pushEnabled: pushEnabled ?? this.pushEnabled,
+      emailEnabled: emailEnabled ?? this.emailEnabled,
+      bookingNotifications: bookingNotifications ?? this.bookingNotifications,
+      paymentNotifications: paymentNotifications ?? this.paymentNotifications,
+      bnbNotifications: bnbNotifications ?? this.bnbNotifications,
+      complaintNotifications: complaintNotifications ?? this.complaintNotifications,
+      systemNotifications: systemNotifications ?? this.systemNotifications,
+      marketingNotifications: marketingNotifications ?? this.marketingNotifications,
+    );
+  }
+}

@@ -5,7 +5,6 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/utils/app_providers.dart';
 import '../../../../shared/widgets/custom_app_bars.dart';
-import '../../../../shared/widgets/loading_indicators.dart';
 import '../../../../shared/widgets/bnb_card.dart';
 import '../../data/models/bnb.dart';
 import '../providers/bnb_provider.dart';
@@ -289,7 +288,7 @@ class _BnbListScreenState extends State<BnbListScreen>
     return Consumer<BnbProvider>(
       builder: (context, bnbProvider, child) {
         if (bnbProvider.isLoading && bnbProvider.bnbs.isEmpty) {
-          return const Center(child: LoadingSpinner());
+          return const Center(child: CircularProgressIndicator());
         }
 
         if (bnbProvider.hasError && bnbProvider.bnbs.isEmpty) {
@@ -320,7 +319,7 @@ class _BnbListScreenState extends State<BnbListScreen>
           // Loading indicator for pagination
           return const Padding(
             padding: EdgeInsets.all(AppConstants.defaultPadding),
-            child: Center(child: LoadingSpinner()),
+            child: Center(child: CircularProgressIndicator()),
           );
         }
 
