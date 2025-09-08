@@ -68,7 +68,7 @@ class AuthProvider with ChangeNotifier {
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        await TokenService.saveToken(data['data']['token']);
+        await TokenService.saveToken(data['data']['access_token']);
         _user = User.fromJson(data['data']['user']);
         notifyListeners();
         return true;
@@ -78,6 +78,42 @@ class AuthProvider with ChangeNotifier {
     } catch (error) {
       _setError(ErrorHandler.getErrorMessage(error));
       return false;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  // Logout
+  Future<bool> logout() async {
+    _setLoading(true);
+    _clearError();
+
+    try {
+      final token = await TokenService.getToken();
+      if (token != null) {
+        await http.post(
+          Uri.parse('${ApiConfig.baseUrl}/auth/logout'),
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': 'Bearer $token',
+          },
+        ).timeout(ApiConfig.timeout);
+      }
+      
+      // Clear local data regardless of API call result
+      await TokenService.removeToken();
+      _user = null;
+      _rememberMe = false;
+      notifyListeners();
+      return true;
+    } catch (error) {
+      // Even if API call fails, clear local data
+      await TokenService.removeToken();
+      _user = null;
+      _rememberMe = false;
+      notifyListeners();
+      return true; // Return true because local logout succeeded
     } finally {
       _setLoading(false);
     }
@@ -110,8 +146,8 @@ class AuthProvider with ChangeNotifier {
 
       if (response.statusCode == 201) {
         final data = json.decode(response.body);
-        await TokenService.saveToken(data['data']['token']);
-        _user = User.fromJson(data['data']);
+        await TokenService.saveToken(data['data']['access_token']);
+        _user = User.fromJson(data['data']['user']);
         notifyListeners();
         return true;
       } else {
@@ -139,30 +175,9 @@ class AuthProvider with ChangeNotifier {
 
     if (response.statusCode == 200) {
       final data = json.decode(response.body);
-      return User.fromJson(data['data']);
+      return User.fromJson(data['data']['user']);
     } else {
       throw Exception('Failed to get profile');
-    }
-  }
-
-  // Logout
-  Future<void> logout() async {
-    try {
-      final token = await TokenService.getToken();
-      await http.post(
-        Uri.parse('${ApiConfig.baseUrl}/auth/logout'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: json.encode({}),
-      ).timeout(ApiConfig.timeout);
-    } finally {
-      await TokenService.removeToken();
-      _user = null;
-      _rememberMe = false;
-      notifyListeners();
     }
   }
 

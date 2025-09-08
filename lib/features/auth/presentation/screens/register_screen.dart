@@ -279,10 +279,33 @@ class _RegisterScreenState extends State<RegisterScreen>
   Widget _buildHeader() {
     return Column(
       children: [
-        Icon(
-          Icons.person_add,
-          size: 48,
-          color: AppColors.primaryPink,
+        Container(
+          width: 80,
+          height: 80,
+          decoration: BoxDecoration(
+            color: AppColors.primaryPink.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(40),
+            border: Border.all(
+              color: AppColors.primaryPink.withValues(alpha: 0.3),
+              width: 2,
+            ),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(40),
+            child: Image.asset(
+              'assets/images/image.png',
+              width: 60,
+              height: 60,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Icon(
+                  Icons.person_add,
+                  size: 48,
+                  color: AppColors.primaryPink,
+                );
+              },
+            ),
+          ),
         ),
         const SizedBox(height: AppConstants.defaultPadding),
         Text(

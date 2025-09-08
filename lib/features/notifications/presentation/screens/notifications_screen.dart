@@ -59,9 +59,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               if (provider.unreadCount > 0) {
                 return TextButton(
                   onPressed: () async {
+                    if (!mounted) return;
+                    final scaffoldMessenger = ScaffoldMessenger.of(context);
                     await provider.markAllAsRead();
                     if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      scaffoldMessenger.showSnackBar(
                         const SnackBar(
                           content: Text('All notifications marked as read'),
                           backgroundColor: AppColors.success,
@@ -275,10 +277,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
 
     if (confirmed == true && mounted) {
+      await context.read<NotificationProvider>()
+          .deleteNotification(notification.id);
+      
       if (mounted) {
-        await context.read<NotificationProvider>()
-            .deleteNotification(notification.id);
-        
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Notification deleted'),

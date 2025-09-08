@@ -3,6 +3,7 @@ import '../../../../core/utils/http_service.dart';
 import '../../../../models/api_response.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../models/bnb.dart';
+import '../models/featured_bnb.dart';
 
 /// Service for handling BNB-related API calls
 class BnbService {
@@ -51,7 +52,7 @@ class BnbService {
   }
 
   /// Get featured BNBs
-  Future<ApiResponse<List<Bnb>>> getFeaturedBnbs({int limit = 10}) async {
+  Future<ApiResponse<List<FeaturedBnb>>> getFeaturedBnbs({int limit = 10}) async {
     try {
       final response = await _httpService.get(
         '/bnbs/featured',
@@ -59,9 +60,9 @@ class BnbService {
       );
 
       final List<dynamic> data = response['data'] ?? [];
-      final bnbs = data.map((json) => Bnb.fromJson(json)).toList();
+      final bnbs = data.map((json) => FeaturedBnb.fromJson(json)).toList();
 
-      return ApiResponse<List<Bnb>>(
+      return ApiResponse<List<FeaturedBnb>>(
         success: true,
         data: bnbs,
         message: response['message'] ?? 'Featured BNBs fetched successfully',
@@ -339,22 +340,41 @@ class BnbService {
     }
   }
 
-  /// Get nearby BNBs
+  /// Get nearby BNBs with advanced filtering
   Future<ApiResponse<List<Bnb>>> getNearbyBnbs({
     required double latitude,
     required double longitude,
     double radiusKm = 10.0,
     int limit = 20,
+    double? minPrice,
+    double? maxPrice,
+    int? minGuests,
+    String? propertyType,
+    List<String>? amenities,
+    bool? instantBooking,
   }) async {
     try {
+      final Map<String, String> queryParams = {
+        'latitude': latitude.toString(),
+        'longitude': longitude.toString(),
+        'radius_km': radiusKm.toString(),
+        'limit': limit.toString(),
+      };
+
+      if (minPrice != null) queryParams['min_price'] = minPrice.toString();
+      if (maxPrice != null) queryParams['max_price'] = maxPrice.toString();
+      if (minGuests != null) queryParams['min_guests'] = minGuests.toString();
+      if (propertyType != null) queryParams['property_type'] = propertyType;
+      if (amenities != null && amenities.isNotEmpty) {
+        queryParams['amenities'] = amenities.join(',');
+      }
+      if (instantBooking != null) {
+        queryParams['instant_booking'] = instantBooking.toString();
+      }
+
       final response = await _httpService.get(
-        '/bnbs/nearby',
-        queryParameters: {
-          'latitude': latitude.toString(),
-          'longitude': longitude.toString(),
-          'radius_km': radiusKm.toString(),
-          'limit': limit.toString(),
-        },
+        '/bnbs/search/nearby',
+        queryParameters: queryParams,
       );
 
       final List<dynamic> data = response['data'] ?? [];
@@ -369,6 +389,57 @@ class BnbService {
       rethrow;
     } catch (e) {
       throw ApiException(message: 'Failed to fetch nearby BNBs: $e');
+    }
+  }
+
+  /// Get map data optimized for clustering
+  Future<ApiResponse<Map<String, dynamic>>> getMapData({
+    double? minPrice,
+    double? maxPrice,
+    int? minGuests,
+    String? propertyType,
+    List<String>? amenities,
+    bool? instantBooking,
+    double? northLat,
+    double? southLat,
+    double? eastLng,
+    double? westLng,
+    int zoom = 10,
+  }) async {
+    try {
+      final Map<String, String> queryParams = {
+        'zoom': zoom.toString(),
+      };
+
+      if (minPrice != null) queryParams['min_price'] = minPrice.toString();
+      if (maxPrice != null) queryParams['max_price'] = maxPrice.toString();
+      if (minGuests != null) queryParams['min_guests'] = minGuests.toString();
+      if (propertyType != null) queryParams['property_type'] = propertyType;
+      if (amenities != null && amenities.isNotEmpty) {
+        queryParams['amenities'] = amenities.join(',');
+      }
+      if (instantBooking != null) {
+        queryParams['instant_booking'] = instantBooking.toString();
+      }
+      if (northLat != null) queryParams['north_lat'] = northLat.toString();
+      if (southLat != null) queryParams['south_lat'] = southLat.toString();
+      if (eastLng != null) queryParams['east_lng'] = eastLng.toString();
+      if (westLng != null) queryParams['west_lng'] = westLng.toString();
+
+      final response = await _httpService.get(
+        '/bnbs/search/map',
+        queryParameters: queryParams,
+      );
+
+      return ApiResponse<Map<String, dynamic>>(
+        success: true,
+        data: response['data'],
+        message: response['message'] ?? 'Map data fetched successfully',
+      );
+    } on ApiException {
+      rethrow;
+    } catch (e) {
+      throw ApiException(message: 'Failed to fetch map data: $e');
     }
   }
 }

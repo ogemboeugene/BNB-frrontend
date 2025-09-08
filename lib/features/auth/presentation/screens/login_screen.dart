@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:email_validator/email_validator.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/constants/app_constants.dart';
@@ -97,8 +98,12 @@ class _LoginScreenState extends State<LoginScreen>
       setState(() => _isLoading = false);
 
       if (success) {
-        // Login successful - navigation handled by main app
+        // Login successful - navigate to home
         _showSuccessSnackBar('Welcome back!');
+        if (mounted) {
+          // Use GoRouter to navigate to home
+          context.go('/home');
+        }
       } else {
         // Show error
         _showErrorSnackBar(authProvider.errorMessage ?? 'Login failed');
@@ -234,10 +239,21 @@ class _LoginScreenState extends State<LoginScreen>
                   width: 2,
                 ),
               ),
-              child: Icon(
-                Icons.business,
-                size: 50,
-                color: AppColors.white,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(50),
+                child: Image.asset(
+                  'assets/images/image.png',
+                  width: 80,
+                  height: 80,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Icon(
+                      Icons.business,
+                      size: 50,
+                      color: AppColors.white,
+                    );
+                  },
+                ),
               ),
             ),
 

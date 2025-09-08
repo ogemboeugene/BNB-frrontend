@@ -570,6 +570,7 @@ class BnbFilters {
     bool? isFeatured,
     DateTime? checkIn,
     DateTime? checkOut,
+    String? searchQuery,
   }) {
     return BnbFilters(
       city: city ?? this.city,
@@ -591,6 +592,7 @@ class BnbFilters {
       isFeatured: isFeatured ?? this.isFeatured,
       checkIn: checkIn ?? this.checkIn,
       checkOut: checkOut ?? this.checkOut,
+      searchQuery: searchQuery ?? this.searchQuery,
     );
   }
 }

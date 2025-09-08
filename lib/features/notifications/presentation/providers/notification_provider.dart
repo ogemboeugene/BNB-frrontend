@@ -3,9 +3,7 @@ import '../../data/models/notification_models.dart';
 
 /// Provider for managing notification state
 class NotificationProvider extends BaseProvider {
-  final NotificationService _notificationService;
-
-  NotificationProvider(this._notificationService);
+  NotificationProvider();
 
   List<AppNotification> _notifications = [];
   List<AppNotification> get notifications => _notifications;
@@ -19,7 +17,6 @@ class NotificationProvider extends BaseProvider {
   NotificationType? _typeFilter;
   NotificationType? get typeFilter => _typeFilter;
 
-  int _currentPage = 1;
   bool _hasMorePages = true;
   bool get hasMorePages => _hasMorePages;
 
@@ -30,7 +27,6 @@ class NotificationProvider extends BaseProvider {
     NotificationType? type,
   }) async {
     if (refresh) {
-      _currentPage = 1;
       _notifications.clear();
     }
 

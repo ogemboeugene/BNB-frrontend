@@ -1,7 +1,7 @@
 /// App-wide constants for WillingHost BNB Management System
 class AppConstants {
   // API Configuration
-  static const String baseUrl = 'https://cm31hz80-8000.uks1.devtunnels.ms/api/v1';
+  static const String baseUrl = 'https://f590492a3ec0.ngrok-free.app/api/v1';
   static const String loginEndpoint = '/auth/login';
   static const String registerEndpoint = '/auth/register';
   static const String logoutEndpoint = '/auth/logout';
@@ -68,7 +68,7 @@ class AppConstants {
 
 /// Organized API endpoints
 class ApiEndpoints {
-  static const String baseUrl = 'https://cm31hz80-8000.uks1.devtunnels.ms/api/v1';
+  static const String baseUrl = 'https://f590492a3ec0.ngrok-free.app/api/v1';
   
   // Authentication endpoints
   static const String login = '$baseUrl/auth/login';

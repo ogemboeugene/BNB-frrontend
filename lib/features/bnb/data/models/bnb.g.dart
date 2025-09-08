@@ -214,6 +214,12 @@ BnbFilters _$BnbFiltersFromJson(Map<String, dynamic> json) => BnbFilters(
   city: json['city'] as String?,
   state: json['state'] as String?,
   country: json['country'] as String?,
+  location: json['location'] as String?,
+  propertyType: json['propertyType'] as String?,
+  guests: (json['guests'] as num?)?.toInt() ?? 1,
+  bedrooms: (json['bedrooms'] as num?)?.toInt() ?? 0,
+  bathrooms: (json['bathrooms'] as num?)?.toInt() ?? 0,
+  instantBook: json['instantBook'] as bool? ?? false,
   minPrice: (json['min_price'] as num?)?.toDouble(),
   maxPrice: (json['max_price'] as num?)?.toDouble(),
   minGuests: (json['min_guests'] as num?)?.toInt(),
@@ -230,6 +236,7 @@ BnbFilters _$BnbFiltersFromJson(Map<String, dynamic> json) => BnbFilters(
   checkOut: json['check_out'] == null
       ? null
       : DateTime.parse(json['check_out'] as String),
+  searchQuery: json['searchQuery'] as String?,
 );
 
 Map<String, dynamic> _$BnbFiltersToJson(BnbFilters instance) =>
@@ -237,6 +244,12 @@ Map<String, dynamic> _$BnbFiltersToJson(BnbFilters instance) =>
       'city': instance.city,
       'state': instance.state,
       'country': instance.country,
+      'location': instance.location,
+      'propertyType': instance.propertyType,
+      'guests': instance.guests,
+      'bedrooms': instance.bedrooms,
+      'bathrooms': instance.bathrooms,
+      'instantBook': instance.instantBook,
       'min_price': instance.minPrice,
       'max_price': instance.maxPrice,
       'min_guests': instance.minGuests,
@@ -247,4 +260,5 @@ Map<String, dynamic> _$BnbFiltersToJson(BnbFilters instance) =>
       'is_featured': instance.isFeatured,
       'check_in': instance.checkIn?.toIso8601String(),
       'check_out': instance.checkOut?.toIso8601String(),
+      'searchQuery': instance.searchQuery,
     };

@@ -38,6 +38,14 @@ class UnauthorizedException extends ApiException {
   });
 }
 
+class ForbiddenException extends ApiException {
+  const ForbiddenException({
+    super.message = 'Access forbidden',
+    super.statusCode = 403,
+    super.data,
+  });
+}
+
 class ValidationException extends ApiException {
   final Map<String, List<String>>? errors;
 

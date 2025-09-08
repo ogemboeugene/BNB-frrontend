@@ -157,6 +157,9 @@ class ComplaintFilters extends StatelessWidget {
     Color chipColor = AppColors.textSecondary;
     if (status != null) {
       switch (status) {
+        case ComplaintStatus.pending:
+          chipColor = AppColors.warning;
+          break;
         case ComplaintStatus.open:
           chipColor = AppColors.warning;
           break;
@@ -165,6 +168,9 @@ class ComplaintFilters extends StatelessWidget {
           break;
         case ComplaintStatus.resolved:
           chipColor = AppColors.success;
+          break;
+        case ComplaintStatus.rejected:
+          chipColor = AppColors.error;
           break;
         case ComplaintStatus.cancelled:
           chipColor = AppColors.textSecondary;

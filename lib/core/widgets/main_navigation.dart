@@ -29,6 +29,12 @@ class _MainNavigationState extends State<MainNavigation> {
       label: 'Properties',
     ),
     NavigationItem(
+      path: '/map',
+      icon: Icons.map_outlined,
+      activeIcon: Icons.map,
+      label: 'Map',
+    ),
+    NavigationItem(
       path: '/bills',
       icon: Icons.receipt_long_outlined,
       activeIcon: Icons.receipt_long,

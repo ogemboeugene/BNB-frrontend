@@ -77,6 +77,9 @@ class ApiResponse<T> {
     };
   }
 
+  /// Check if the response is successful
+  bool get isSuccess => success;
+
   @override
   String toString() {
     return 'ApiResponse(success: $success, message: $message, data: $data)';

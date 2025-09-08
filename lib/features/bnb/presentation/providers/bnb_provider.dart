@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../../data/models/bnb.dart';
+import '../../data/models/featured_bnb.dart';
 import '../../data/services/bnb_service.dart';
 import '../../../../models/pagination.dart';
 import '../../../../utils/error_handler.dart';
@@ -8,14 +9,20 @@ class BnbProvider with ChangeNotifier {
   final BnbService _bnbService = BnbService();
   
   List<Bnb> _bnbs = [];
+  List<FeaturedBnb> _featuredBnbs = [];
   bool _isLoading = false;
+  bool _isFeaturedLoading = false;
   String? _error;
+  String? _featuredError;
   PaginationMeta? _paginationMeta;
 
   // Getters
   List<Bnb> get bnbs => _bnbs;
+  List<FeaturedBnb> get featuredBnbs => _featuredBnbs;
   bool get isLoading => _isLoading;
+  bool get isFeaturedLoading => _isFeaturedLoading;
   String? get error => _error;
+  String? get featuredError => _featuredError;
   bool get hasError => _error != null;
   String? get errorMessage => _error;
 
@@ -27,7 +34,7 @@ class BnbProvider with ChangeNotifier {
 
   // Legacy getters for compatibility (converted to Bnb type)
   List<Bnb> get myBnbs => _bnbs; // For now, return all BNBs since Bnb model doesn't have isOwned
-  List<Bnb> get featuredBnbs => _bnbs.where((bnb) => bnb.isFeatured).toList();
+  List<Bnb> get featuredBnbsLegacy => _bnbs.where((bnb) => bnb.isFeatured).toList();
   List<Bnb> get managedBnbs => _bnbs;
   List<Bnb> get searchResults => _bnbs; // Return Bnb list for compatibility
 
@@ -166,7 +173,26 @@ class BnbProvider with ChangeNotifier {
 
   // Legacy compatibility methods
   Future<void> loadFeaturedBnbs() async {
-    await _bnbService.getFeaturedBnbs();
+    _isFeaturedLoading = true;
+    _featuredError = null;
+    notifyListeners();
+
+    try {
+      final response = await _bnbService.getFeaturedBnbs();
+      if (response.success && response.data != null) {
+        _featuredBnbs = response.data!;
+        _featuredError = null;
+      } else {
+        _featuredError = response.message ?? 'Failed to load featured BNBs';
+        _featuredBnbs = [];
+      }
+    } catch (e) {
+      _featuredError = ErrorHandler.getErrorMessage(e);
+      _featuredBnbs = [];
+    } finally {
+      _isFeaturedLoading = false;
+      notifyListeners();
+    }
   }
 
   Future<void> loadMyBnbs() async {

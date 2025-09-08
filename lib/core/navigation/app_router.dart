@@ -5,6 +5,17 @@ import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/bnb/presentation/screens/bnb_list_screen.dart';
 import '../../features/bnb/presentation/screens/add_bnb_screen.dart';
+import '../../features/maps/presentation/screens/map_screen.dart';
+import '../../features/reviews/presentation/screens/review_screen.dart';
+import '../../features/support/presentation/screens/support_tickets_screen.dart';
+import '../../features/analytics/presentation/screens/analytics_dashboard_screen.dart';
+import '../../features/calendar/presentation/screens/calendar_screen.dart';
+import '../../features/booking/screens/bookings_screen.dart';
+import '../../features/preferences/screens/user_preferences_screen.dart';
+import '../../features/search/presentation/screens/advanced_search_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/notifications/presentation/screens/notifications_screen.dart';
+import '../../features/bnb/data/models/bnb.dart';
 // import '../../features/profile/presentation/screens/profile_screen.dart';
 // import '../../features/bills/presentation/screens/bills_screen.dart';
 // import '../../features/complaints/presentation/screens/complaints_screen.dart';
@@ -57,11 +68,66 @@ class AppRouter {
             builder: (context, state) => const AddBnbScreen(),
           ),
 
+          // Map View
+          GoRoute(
+            path: '/map',
+            builder: (context, state) => const MapScreen(),
+          ),
+
+          // Support Tickets
+          GoRoute(
+            path: '/support',
+            builder: (context, state) => const SupportTicketsScreen(),
+          ),
+
+          // Analytics Dashboard
+          GoRoute(
+            path: '/analytics',
+            builder: (context, state) => const AnalyticsDashboardScreen(),
+          ),
+
+          // Calendar Management
+          GoRoute(
+            path: '/calendar/:bnbId',
+            builder: (context, state) {
+              final bnbId = int.parse(state.pathParameters['bnbId']!);
+              final bnbName = state.uri.queryParameters['name'];
+              return CalendarScreen(
+                bnbId: bnbId,
+                bnbName: bnbName,
+              );
+            },
+          ),
+
+          // Bookings Management
+          GoRoute(
+            path: '/bookings',
+            builder: (context, state) => const BookingsScreen(),
+          ),
+
+          // User Preferences/Settings
+          GoRoute(
+            path: '/settings',
+            builder: (context, state) => const UserPreferencesScreen(),
+          ),
+
+          // Advanced Search
+          GoRoute(
+            path: '/advanced-search',
+            builder: (context, state) {
+              final queryParams = state.uri.queryParameters;
+              final initialQuery = queryParams['query'];
+              return AdvancedSearchScreen(
+                initialQuery: initialQuery,
+              );
+            },
+          ),
+
           // Profile
-          // GoRoute(
-          //   path: '/profile',
-          //   builder: (context, state) => const ProfileScreen(),
-          // ),
+          GoRoute(
+            path: '/profile',
+            builder: (context, state) => const ProfileScreen(),
+          ),
 
           // Bills
           // GoRoute(
@@ -76,10 +142,10 @@ class AppRouter {
           // ),
 
           // Notifications
-          // GoRoute(
-          //   path: '/notifications',
-          //   builder: (context, state) => const NotificationsScreen(),
-          // ),
+          GoRoute(
+            path: '/notifications',
+            builder: (context, state) => const NotificationsScreen(),
+          ),
         ],
       ),
 
@@ -89,6 +155,40 @@ class AppRouter {
         builder: (context, state) {
           final id = int.parse(state.pathParameters['id']!);
           return BnbDetailScreen(bnbId: id);
+        },
+      ),
+      GoRoute(
+        path: '/bnb/:id/reviews',
+        builder: (context, state) {
+          final id = int.parse(state.pathParameters['id']!);
+          final bnbData = state.extra as Map<String, dynamic>?;
+          final bnb = bnbData?['bnb'] as Bnb?;
+          final canAddReview = bnbData?['canAddReview'] as bool? ?? false;
+          
+          // If no BNB data provided, create a minimal BNB object
+          final targetBnb = bnb ?? Bnb(
+            id: id,
+            name: 'Property #$id',
+            description: '',
+            address: '',
+            city: '',
+            state: '',
+            country: '',
+            postalCode: '',
+            latitude: 0.0,
+            longitude: 0.0,
+            maxGuests: 1,
+            bedrooms: 1,
+            bathrooms: 1,
+            pricePerNight: 0.0,
+            checkInTime: '15:00',
+            checkOutTime: '11:00',
+          );
+          
+          return ReviewScreen(
+            bnb: targetBnb,
+            canAddReview: canAddReview,
+          );
         },
       ),
       GoRoute(
@@ -140,16 +240,16 @@ class _SplashScreenState extends State<SplashScreen> {
     // Initialize app services, check auth, etc.
     await Future.delayed(const Duration(seconds: 2));
     
+    if (!mounted) return;
+    
+    // Check if user is authenticated
+    final isAuthenticated = await AuthGuard.isAuthenticated();
+    
     if (mounted) {
-      // Check if user is authenticated
-      final isAuthenticated = await AuthGuard.isAuthenticated();
-      
-      if (context.mounted) {
-        if (isAuthenticated) {
-          context.go('/home');
-        } else {
-          context.go('/login');
-        }
+      if (isAuthenticated) {
+        context.go('/home');
+      } else {
+        context.go('/login');
       }
     }
   }

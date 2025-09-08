@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/utils/app_providers.dart';
 import '../../../../shared/widgets/custom_app_bars.dart';
 import '../../../../shared/widgets/bnb_card.dart';
-import '../../../bnb/presentation/screens/bnb_list_screen.dart';
+import '../../../bnb/presentation/screens/simple_bnb_list_screen.dart';
 import '../../../bnb/presentation/providers/bnb_provider.dart';
 
 /// Home screen with featured BNBs and quick actions
@@ -65,10 +66,18 @@ class _HomeScreenState extends State<HomeScreen>
     final bnbProvider = context.bnbProvider;
     final authProvider = context.authProvider;
     
+    // Load featured BNBs if we don't have any data, with retry logic
+    final featuredTask = bnbProvider.featuredBnbs.isEmpty 
+        ? bnbProvider.loadFeaturedBnbs().catchError((e) {
+            // On error, return gracefully 
+            return null;
+          })
+        : Future.value();
+    
     await Future.wait([
-      bnbProvider.loadFeaturedBnbs(),
-      if (authProvider.isAuthenticated && authProvider.hasElevatedPrivileges)
-        bnbProvider.loadMyBnbs(),
+      featuredTask,
+      if (authProvider.isAuthenticated && authProvider.hasElevatedPrivileges && bnbProvider.bnbs.isEmpty)
+        bnbProvider.loadBnbs().catchError((e) => null),
     ]);
   }
 
@@ -79,7 +88,7 @@ class _HomeScreenState extends State<HomeScreen>
   void _navigateToAllBnbs() {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => const BnbListScreen(),
+        builder: (context) => const SimpleBnbListScreen(),
       ),
     );
   }
@@ -95,13 +104,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _navigateToAddBnb() {
-    // TODO: Implement add BNB screen
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Add BNB screen coming soon...'),
-        backgroundColor: AppColors.primaryPink,
-      ),
-    );
+    context.push('/add-bnb');
   }
 
   @override
@@ -113,7 +116,7 @@ class _HomeScreenState extends State<HomeScreen>
         actions: [
           IconButton(
             onPressed: () {
-              // TODO: Navigate to notifications
+              context.push('/notifications');
             },
             icon: Icon(
               Icons.notifications_outlined,
@@ -122,7 +125,7 @@ class _HomeScreenState extends State<HomeScreen>
           ),
           IconButton(
             onPressed: () {
-              // TODO: Navigate to profile
+              context.push('/profile');
             },
             icon: Icon(
               Icons.account_circle_outlined,
@@ -347,8 +350,8 @@ class _HomeScreenState extends State<HomeScreen>
           ),
           const SizedBox(height: AppConstants.defaultPadding),
           Consumer<BnbProvider>(
-            builder: (context, bnbProvider, child) {
-              if (bnbProvider.isLoading && bnbProvider.featuredBnbs.isEmpty) {
+            builder: (context, provider, child) {
+              if (provider.isLoading && provider.featuredBnbs.isEmpty) {
                 return const Center(
                   child: Padding(
                     padding: EdgeInsets.all(AppConstants.largePadding),
@@ -357,7 +360,7 @@ class _HomeScreenState extends State<HomeScreen>
                 );
               }
 
-              if (bnbProvider.featuredBnbs.isEmpty) {
+              if (provider.featuredBnbs.isEmpty) {
                 return Container(
                   padding: const EdgeInsets.all(AppConstants.largePadding),
                   decoration: BoxDecoration(
@@ -384,27 +387,80 @@ class _HomeScreenState extends State<HomeScreen>
               }
 
               return SizedBox(
-                height: 300,
+                height: 280,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
-                  itemCount: bnbProvider.featuredBnbs.length,
+                  itemCount: provider.featuredBnbs.length,
                   itemBuilder: (context, index) {
-                    final bnb = bnbProvider.featuredBnbs[index];
+                    final bnb = provider.featuredBnbs[index];
                     return Container(
                       width: 280,
+                      height: 280,
                       margin: EdgeInsets.only(
-                        right: index < bnbProvider.featuredBnbs.length - 1 
+                        right: index < provider.featuredBnbs.length - 1 
                             ? AppConstants.defaultPadding 
                             : 0,
                       ),
-                      child: BnbCard(
-                        bnb: bnb,
-                        onTap: () {
-                          // TODO: Navigate to BNB detail
-                        },
-                        onFavorite: () {
-                          // TODO: Toggle favorite
-                        },
+                      child: Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Image section
+                            ClipRRect(
+                              child: AspectRatio(
+                                aspectRatio: 16 / 9,
+                                child: Container(
+                                  color: AppColors.backgroundGrey,
+                                  child: Icon(
+                                    Icons.home_outlined,
+                                    size: 48,
+                                    color: AppColors.mediumGrey,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            // Content section with fixed height
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.all(12.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      bnb.toBnb().name,
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '${bnb.toBnb().city}, ${bnb.toBnb().state}',
+                                      style: const TextStyle(
+                                        color: AppColors.mediumGrey,
+                                        fontSize: 14,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const Spacer(),
+                                    Text(
+                                      '\$${bnb.toBnb().pricePerNight.toStringAsFixed(0)}/night',
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.primaryPink,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     );
                   },

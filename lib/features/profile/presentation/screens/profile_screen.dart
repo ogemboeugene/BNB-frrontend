@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/custom_button.dart';
 import '../../../../shared/widgets/loading_overlay.dart';
@@ -7,6 +8,7 @@ import '../providers/profile_provider.dart';
 import '../widgets/profile_info_section.dart';
 import '../widgets/profile_stats_section.dart';
 import '../widgets/profile_actions_section.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 
 /// Profile screen displaying user information and account management
 class ProfileScreen extends StatefulWidget {
@@ -136,14 +138,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: const Text('Cancel'),
             ),
             TextButton(
-              onPressed: () {
+              onPressed: () async {
                 Navigator.pop(context);
+                
+                // Call AuthProvider logout to handle API call and clear tokens
+                final authProvider = context.read<AuthProvider>();
+                await authProvider.logout();
+                
+                // Clear profile data
                 context.read<ProfileProvider>().logout();
-                Navigator.pushNamedAndRemoveUntil(
-                  context,
-                  '/login',
-                  (route) => false,
-                );
+                
+                // Navigate to login using GoRouter
+                if (context.mounted) {
+                  context.go('/login');
+                }
               },
               child: const Text(
                 'Logout',

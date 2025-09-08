@@ -24,17 +24,36 @@ class User {
 
   /// Create User from JSON
   factory User.fromJson(Map<String, dynamic> json) {
+    // Handle role - it can be either a string or an object
+    String userRole;
+    if (json['role'] is String) {
+      userRole = json['role'] as String;
+    } else if (json['role'] is Map<String, dynamic>) {
+      userRole = json['role']['name'] as String? ?? 'user';
+    } else {
+      userRole = 'user';
+    }
+
+    // Handle account information
+    Map<String, dynamic>? account = json['account'] as Map<String, dynamic>?;
+    
     return User(
       id: json['id'] as int,
       name: json['name'] as String,
       email: json['email'] as String,
-      role: json['role'] as String,
+      role: userRole,
       profileImageUrl: json['profile_image_url'] as String?,
-      emailVerifiedAt: json['email_verified_at'] != null
-          ? DateTime.parse(json['email_verified_at'] as String)
-          : null,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
+      emailVerifiedAt: account?['email_verified_at'] != null
+          ? DateTime.parse(account!['email_verified_at'] as String)
+          : (json['email_verified_at'] != null
+              ? DateTime.parse(json['email_verified_at'] as String)
+              : null),
+      createdAt: DateTime.parse(
+        (account?['created_at'] ?? json['created_at']) as String
+      ),
+      updatedAt: DateTime.parse(
+        (account?['updated_at'] ?? json['updated_at']) as String
+      ),
     );
   }
 

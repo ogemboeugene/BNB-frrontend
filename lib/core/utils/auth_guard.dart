@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../../services/token_service.dart';
 
 /// Authentication guard for route protection
 class AuthGuard {
   /// Check if user is authenticated
   static Future<bool> isAuthenticated() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('auth_token');
-      return token != null && token.isNotEmpty;
+      return await TokenService.hasToken();
     } catch (e) {
       return false;
     }
@@ -44,8 +42,9 @@ class AuthGuard {
   /// Get user role for role-based access
   static Future<String?> getUserRole() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      return prefs.getString('user_role');
+      // For now return null, this would need to be implemented
+      // based on how user role is stored in the app
+      return null;
     } catch (e) {
       return null;
     }
@@ -60,10 +59,7 @@ class AuthGuard {
   /// Logout user and clear authentication data
   static Future<void> logout() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('auth_token');
-      await prefs.remove('user_role');
-      await prefs.remove('user_data');
+      await TokenService.removeToken();
     } catch (e) {
       // Handle error silently
     }

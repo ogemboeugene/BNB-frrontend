@@ -1,6 +1,6 @@
 import 'dart:io';
 import '../../../../core/utils/base_provider.dart';
-import '../../../../models/user_profile.dart';
+import '../../data/models/user_profile.dart';
 import '../../data/services/profile_service.dart';
 
 /// Provider for managing user profile state
@@ -57,7 +57,7 @@ class ProfileProvider extends BaseProvider {
       
       // Update profile with new avatar URL
       if (_profile != null) {
-        _profile = _profile!.copyWith(profilePicture: avatarUrl);
+        _profile = _profile!.copyWith(avatar: avatarUrl);
         notifyListeners();
       }
       return true;

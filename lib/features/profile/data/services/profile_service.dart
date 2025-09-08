@@ -1,5 +1,5 @@
 import '../../../../core/utils/http_service.dart';
-import '../../../../models/user_profile.dart';
+import '../models/user_profile.dart';
 
 /// Service for handling profile-related API calls
 class ProfileService {

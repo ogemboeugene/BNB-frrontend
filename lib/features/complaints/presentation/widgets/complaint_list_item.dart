@@ -182,6 +182,10 @@ class ComplaintListItem extends StatelessWidget {
     IconData icon;
 
     switch (complaint.status) {
+      case ComplaintStatus.pending:
+        color = AppColors.warning;
+        icon = Icons.pending;
+        break;
       case ComplaintStatus.open:
         color = AppColors.warning;
         icon = Icons.report_problem;
@@ -193,6 +197,10 @@ class ComplaintListItem extends StatelessWidget {
       case ComplaintStatus.resolved:
         color = AppColors.success;
         icon = Icons.check_circle;
+        break;
+      case ComplaintStatus.rejected:
+        color = AppColors.error;
+        icon = Icons.cancel;
         break;
       case ComplaintStatus.cancelled:
         color = AppColors.textSecondary;

@@ -210,6 +210,46 @@ class GlobalErrorHandler {
   }
 }
 
+/// Alias for GlobalErrorHandler for backward compatibility
+class ErrorHandler {
+  static void showError(String message, {Duration? duration}) =>
+      GlobalErrorHandler.showError(message, duration: duration);
+  
+  static void showSuccess(String message, {Duration? duration}) =>
+      GlobalErrorHandler.showSuccess(message, duration: duration);
+  
+  static void showWarning(String message, {Duration? duration}) =>
+      GlobalErrorHandler.showWarning(message, duration: duration);
+  
+  static void showInfo(String message, {Duration? duration}) =>
+      GlobalErrorHandler.showInfo(message, duration: duration);
+  
+  static void handleApiError(dynamic error) =>
+      GlobalErrorHandler.handleApiError(error);
+  
+  static String getErrorMessage(dynamic error) {
+    if (error is String) {
+      return error;
+    } else if (error.toString().contains('SocketException')) {
+      return 'No internet connection. Please check your network.';
+    } else if (error.toString().contains('TimeoutException')) {
+      return 'Request timeout. Please try again.';
+    } else if (error.toString().contains('FormatException')) {
+      return 'Invalid response from server.';
+    } else if (error.toString().contains('401')) {
+      return 'Session expired. Please login again.';
+    } else if (error.toString().contains('403')) {
+      return 'Access denied. You don\'t have permission.';
+    } else if (error.toString().contains('404')) {
+      return 'Resource not found.';
+    } else if (error.toString().contains('500')) {
+      return 'Server error. Please try again later.';
+    } else {
+      return 'An unexpected error occurred. Please try again.';
+    }
+  }
+}
+
 /// Offline detection and handling
 class OfflineHandler {
   static bool _isOffline = false;

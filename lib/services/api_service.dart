@@ -63,7 +63,7 @@ class ApiService {
     ).timeout(ApiConfig.timeout);
 
     final data = _handleResponse(response);
-    await TokenService.saveToken(data['data']['token']);
+    await TokenService.saveToken(data['data']['access_token']);
     return User.fromJson(data['data']);
   }
 
@@ -81,17 +81,23 @@ class ApiService {
     ).timeout(ApiConfig.timeout);
 
     final data = _handleResponse(response);
-    await TokenService.saveToken(data['data']['token']);
+    await TokenService.saveToken(data['data']['access_token']);
     return User.fromJson(data['data']['user']);
   }
 
-  Future<void> logout() async {
+  Future<bool> logout() async {
     try {
-      await http.post(
+      final response = await http.post(
         Uri.parse('${ApiConfig.baseUrl}/auth/logout'),
         headers: await _getHeaders(),
         body: json.encode({}),
       ).timeout(ApiConfig.timeout);
+      
+      final data = _handleResponse(response);
+      return data['success'] ?? false;
+    } catch (error) {
+      // Return true even if server logout fails - local cleanup will happen
+      return true;
     } finally {
       await TokenService.removeToken();
     }
@@ -104,7 +110,7 @@ class ApiService {
     ).timeout(ApiConfig.timeout);
 
     final data = _handleResponse(response);
-    return User.fromJson(data['data']);
+    return User.fromJson(data['data']['user']);
   }
 
   // BNB methods

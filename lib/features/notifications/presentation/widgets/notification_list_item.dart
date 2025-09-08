@@ -221,10 +221,10 @@ class NotificationListItem extends StatelessWidget {
         return AppColors.info;
       case NotificationType.payment:
         return AppColors.success;
-      case NotificationType.booking:
-        return AppColors.primary;
       case NotificationType.complaint:
         return AppColors.warning;
+      case NotificationType.message:
+        return AppColors.primary;
       case NotificationType.system:
         return AppColors.textSecondary;
       case NotificationType.promotion:
@@ -240,10 +240,10 @@ class NotificationListItem extends StatelessWidget {
         return Icons.calendar_month;
       case NotificationType.payment:
         return Icons.payment;
-      case NotificationType.booking:
-        return Icons.home;
       case NotificationType.complaint:
         return Icons.support_agent;
+      case NotificationType.message:
+        return Icons.message;
       case NotificationType.system:
         return Icons.settings;
       case NotificationType.promotion:

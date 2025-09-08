@@ -1,0 +1,126 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'user_preferences.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+UserPreferences _$UserPreferencesFromJson(Map<String, dynamic> json) =>
+    UserPreferences(
+      id: (json['id'] as num).toInt(),
+      userId: (json['user_id'] as num).toInt(),
+      emailNotifications: json['email_notifications'] as bool? ?? true,
+      pushNotifications: json['push_notifications'] as bool? ?? true,
+      smsNotifications: json['sms_notifications'] as bool? ?? false,
+      bookingNotifications: json['booking_notifications'] as bool? ?? true,
+      reviewNotifications: json['review_notifications'] as bool? ?? true,
+      marketingNotifications: json['marketing_notifications'] as bool? ?? false,
+      themeMode: json['theme_mode'] as String? ?? 'system',
+      languageCode: json['language_code'] as String? ?? 'en',
+      currencyCode: json['currency_code'] as String? ?? 'USD',
+      timezone: json['timezone'] as String? ?? 'UTC',
+      profileVisibility: json['profile_visibility'] as String? ?? 'public',
+      dataSharing: json['data_sharing'] as bool? ?? false,
+      analyticsTracking: json['analytics_tracking'] as bool? ?? true,
+      preferredContactMethod:
+          json['preferred_contact_method'] as String? ?? 'email',
+      autoReplyEnabled: json['auto_reply_enabled'] as bool? ?? false,
+      autoReplyMessage: json['auto_reply_message'] as String?,
+      dateFormat: json['date_format'] as String? ?? 'MM/dd/yyyy',
+      timeFormat: json['time_format'] as String? ?? '12h',
+      distanceUnit: json['distance_unit'] as String? ?? 'km',
+      itemsPerPage: (json['items_per_page'] as num?)?.toInt() ?? 10,
+      twoFactorEnabled: json['two_factor_enabled'] as bool? ?? false,
+      loginAlerts: json['login_alerts'] as bool? ?? true,
+      sessionTimeout: (json['session_timeout'] as num?)?.toInt() ?? 30,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+    );
+
+Map<String, dynamic> _$UserPreferencesToJson(UserPreferences instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'user_id': instance.userId,
+      'email_notifications': instance.emailNotifications,
+      'push_notifications': instance.pushNotifications,
+      'sms_notifications': instance.smsNotifications,
+      'booking_notifications': instance.bookingNotifications,
+      'review_notifications': instance.reviewNotifications,
+      'marketing_notifications': instance.marketingNotifications,
+      'theme_mode': instance.themeMode,
+      'language_code': instance.languageCode,
+      'currency_code': instance.currencyCode,
+      'timezone': instance.timezone,
+      'profile_visibility': instance.profileVisibility,
+      'data_sharing': instance.dataSharing,
+      'analytics_tracking': instance.analyticsTracking,
+      'preferred_contact_method': instance.preferredContactMethod,
+      'auto_reply_enabled': instance.autoReplyEnabled,
+      'auto_reply_message': instance.autoReplyMessage,
+      'date_format': instance.dateFormat,
+      'time_format': instance.timeFormat,
+      'distance_unit': instance.distanceUnit,
+      'items_per_page': instance.itemsPerPage,
+      'two_factor_enabled': instance.twoFactorEnabled,
+      'login_alerts': instance.loginAlerts,
+      'session_timeout': instance.sessionTimeout,
+      'created_at': instance.createdAt.toIso8601String(),
+      'updated_at': instance.updatedAt.toIso8601String(),
+    };
+
+UserPreferencesUpdateRequest _$UserPreferencesUpdateRequestFromJson(
+  Map<String, dynamic> json,
+) => UserPreferencesUpdateRequest(
+  emailNotifications: json['email_notifications'] as bool?,
+  pushNotifications: json['push_notifications'] as bool?,
+  smsNotifications: json['sms_notifications'] as bool?,
+  bookingNotifications: json['booking_notifications'] as bool?,
+  reviewNotifications: json['review_notifications'] as bool?,
+  marketingNotifications: json['marketing_notifications'] as bool?,
+  themeMode: json['theme_mode'] as String?,
+  languageCode: json['language_code'] as String?,
+  currencyCode: json['currency_code'] as String?,
+  timezone: json['timezone'] as String?,
+  profileVisibility: json['profile_visibility'] as String?,
+  dataSharing: json['data_sharing'] as bool?,
+  analyticsTracking: json['analytics_tracking'] as bool?,
+  preferredContactMethod: json['preferred_contact_method'] as String?,
+  autoReplyEnabled: json['auto_reply_enabled'] as bool?,
+  autoReplyMessage: json['auto_reply_message'] as String?,
+  dateFormat: json['date_format'] as String?,
+  timeFormat: json['time_format'] as String?,
+  distanceUnit: json['distance_unit'] as String?,
+  itemsPerPage: (json['items_per_page'] as num?)?.toInt(),
+  twoFactorEnabled: json['two_factor_enabled'] as bool?,
+  loginAlerts: json['login_alerts'] as bool?,
+  sessionTimeout: (json['session_timeout'] as num?)?.toInt(),
+);
+
+Map<String, dynamic> _$UserPreferencesUpdateRequestToJson(
+  UserPreferencesUpdateRequest instance,
+) => <String, dynamic>{
+  'email_notifications': instance.emailNotifications,
+  'push_notifications': instance.pushNotifications,
+  'sms_notifications': instance.smsNotifications,
+  'booking_notifications': instance.bookingNotifications,
+  'review_notifications': instance.reviewNotifications,
+  'marketing_notifications': instance.marketingNotifications,
+  'theme_mode': instance.themeMode,
+  'language_code': instance.languageCode,
+  'currency_code': instance.currencyCode,
+  'timezone': instance.timezone,
+  'profile_visibility': instance.profileVisibility,
+  'data_sharing': instance.dataSharing,
+  'analytics_tracking': instance.analyticsTracking,
+  'preferred_contact_method': instance.preferredContactMethod,
+  'auto_reply_enabled': instance.autoReplyEnabled,
+  'auto_reply_message': instance.autoReplyMessage,
+  'date_format': instance.dateFormat,
+  'time_format': instance.timeFormat,
+  'distance_unit': instance.distanceUnit,
+  'items_per_page': instance.itemsPerPage,
+  'two_factor_enabled': instance.twoFactorEnabled,
+  'login_alerts': instance.loginAlerts,
+  'session_timeout': instance.sessionTimeout,
+};
